@@ -53,6 +53,7 @@ Set-Location -LiteralPath $repo
 $arguments = @(
     "--profile", "web",
     "--patch", $patch,
+    "--host", "127.0.0.1",
     "--port", "$Port"
 )
 

@@ -45,10 +45,10 @@ This is a file-safety guardrail, not an operating-system account boundary, and i
 The equivalent command for other shells is:
 
 ```text
-DSH_PERMISSION_MODE=read-only dsh --profile web --patch mentor-readonly.patch.yml --port 3088
+DSH_PERMISSION_MODE=read-only dsh --profile web --patch mentor-readonly.patch.yml --host 127.0.0.1 --port 3088
 ```
 
-Run it from the repository root.
+Run it from the repository root. The launcher binds to the local loopback address; it does not use the LAN host from the authoring DSH profile.
 
 ## Repository map
 
