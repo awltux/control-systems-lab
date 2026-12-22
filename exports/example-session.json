@@ -1,0 +1,42 @@
+{
+  "schema": "control-systems-lab.session/1",
+  "exported_at": "2026-12-22T20:54:00.000Z",
+  "app": {
+    "id": "12.1",
+    "title": "First-Order Time Constant",
+    "version": "0.1.0"
+  },
+  "mode": "explore",
+  "model": {
+    "name": "first-order step response",
+    "initial_output": 0,
+    "equation": "y(t) = K * u * (1 - exp(-t / tau))"
+  },
+  "explore": {
+    "K": 2,
+    "tau_s": 4,
+    "u": 1.5,
+    "time_s": 4,
+    "final_value": 3,
+    "at_time_constant": 1.896361676485673,
+    "output_at_time": 1.896361676485673,
+    "fraction_at_time": 0.6321205588285577,
+    "time_to_95_percent_s": 11.98292909421596
+  },
+  "practice": {
+    "variant_id": "V1",
+    "variant_title": "Tank level",
+    "asked_time_s": 4,
+    "parameters": {
+      "K": 2,
+      "tau_s": 4,
+      "u": 1.5
+    },
+    "submitted": false,
+    "answer": null,
+    "correct": null,
+    "expected": null,
+    "tolerance": 0.06,
+    "hint_used": false
+  }
+}

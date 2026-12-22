@@ -1,0 +1,9 @@
+{
+  "name": "control-systems-lab",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Reader-facing companion workspace for Control Systems: From Beginner to Expert",
+  "scripts": {
+    "test": "node --test apps/12.1-first-order-time-constant/tests/model.test.js"
+  }
+}
