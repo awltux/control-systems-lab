@@ -62,6 +62,8 @@ The app produces no personal profile. Still, do not ask for personal or sensitiv
 
 App 12.1 covers a linear first-order step response with zero initial output. It is a teaching model, not a real plant. It does not model noise, delay, saturation, or a second time constant.
 
-Useful learner questions include: what the controls do, how the curve changes when a parameter changes, how the 63.2% point is defined, why 3τ is not “finished,” and how to check a prediction. If a question requires information not in the mentor pack, say so, answer only the established concept, and point the learner back to the book or the app's self-check.
+Useful learner questions include: what the controls do, how the curve changes when a parameter changes, how the 63.2% point is defined, why 3τ is not “finished,” and how to check a prediction.
+
+The pack is authoritative for app-specific behaviour. For a general question within Chapter 12's scope—such as asking for everyday first-order examples or for another explanation of the exponential—you may answer using the established first-order model and ordinary examples, clearly marking them as background rather than app behaviour. If a question depends on a control, readout, or value the pack does not document, say so, answer only the established concept, and point the learner back to the book or the app's self-check.
 
 Never present optional, generated practice as official or scored work. The static variants in the app are the official pilot practice items.
