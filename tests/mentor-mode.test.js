@@ -24,6 +24,8 @@ test("the launcher sets read-only mode and binds to loopback", () => {
   const script = read("start-mentor.ps1");
 
   assert.match(script, /\$env:DSH_PERMISSION_MODE\s*=\s*"read-only"/);
+  assert.match(script, /"--profile",\s*"mentor"/);
+  assert.match(script, /--from-default-profile web/);
   assert.match(script, /"--patch",\s*\$patch/);
   assert.match(script, /"--host",\s*"127\.0\.0\.1"/);
   assert.match(script, /"--port",\s*"\$Port"/);

@@ -38,17 +38,18 @@ This starts a DSH web session on port 3088 from this workspace and applies [`men
 - disables approval prompts, so a file-write attempt is denied rather than escalated;
 - replaces the permission presets with a single read-only choice.
 
-It does not change the normal authoring profile. Use `-Port 3090` to choose another port, or `-DryRun` to print the command without starting DSH.
+The launcher uses a dedicated DSH profile named `mentor`, created from the clean web template on first use. It does not load the authoring profile's local Blender or other authoring plugins. It does not change the normal authoring profile. Use `-Port 3090` to choose another port, or `-DryRun` to print the command without starting DSH.
 
 This is a file-safety guardrail, not an operating-system account boundary, and it does not itself restrict every possible tool or network action. The mentor role instructions and the selected agent preset still apply. For a stricter separation, use a separate operating-system account or a narrower dedicated DSH agent preset.
 
-The equivalent command for other shells is:
+The equivalent commands for other shells are:
 
 ```text
-DSH_PERMISSION_MODE=read-only dsh --profile web --patch mentor-readonly.patch.yml --host 127.0.0.1 --port 3088
+dsh --profile mentor --from-default-profile web --dump-config
+DSH_PERMISSION_MODE=read-only dsh --profile mentor --patch mentor-readonly.patch.yml --host 127.0.0.1 --port 3088
 ```
 
-Run it from the repository root. The launcher binds to the local loopback address; it does not use the LAN host from the authoring DSH profile.
+Run them from the repository root. The clean mentor profile defaults to loopback, and the launcher also passes `--host 127.0.0.1`.
 
 ## Repository map
 

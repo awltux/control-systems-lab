@@ -4,13 +4,16 @@
 Start a read-only DSH web session for the learner workspace.
 
 .DESCRIPTION
-Runs the web profile from this repository with the read-only overlay:
+Runs a dedicated DSH Web profile named "mentor" from this repository with the
+read-only overlay:
   - file effects are restricted to read-only;
   - approval prompts are disabled, so a write attempt is denied rather than escalated;
   - only the read-only permission preset is offered.
 
-The normal authoring profile is not changed. The default port is 3088 so this
-session can run alongside an authoring DSH web session on 3080.
+The profile is created from DSH's clean web template on first use. It does not
+load the author's local Blender or other authoring plugins, and the normal
+authoring profile is not changed. The default port is 3088 so this session can
+run alongside an authoring DSH web session on 3080.
 
 .PARAMETER Port
 Port for the learner-facing web UI. Default: 3088.
@@ -47,11 +50,30 @@ if (-not (Get-Command dsh -ErrorAction SilentlyContinue)) {
     throw "The dsh command was not found on PATH. Install and authenticate DeepSeek Harness first."
 }
 
+$dshHome = if ([string]::IsNullOrWhiteSpace($env:DSH_HOME)) {
+    Join-Path $HOME ".dsh"
+} else {
+    $env:DSH_HOME
+}
+$mentorProfile = Join-Path $dshHome "profiles\mentor"
+
+if (-not (Test-Path -LiteralPath $mentorProfile)) {
+    if ($DryRun) {
+        Write-Host "The mentor profile does not exist yet; a real run will create it from the shipped web template."
+    } else {
+        Write-Host "Creating the clean reader profile 'mentor' from the shipped web template..."
+        & dsh --profile mentor --from-default-profile web --dump-config | Out-Null
+        if ($LASTEXITCODE -ne 0) {
+            throw "Could not create the mentor profile. Run 'dsh --profile mentor --from-default-profile web --dump-config' manually and check the error."
+        }
+    }
+}
+
 $env:DSH_PERMISSION_MODE = "read-only"
 Set-Location -LiteralPath $repo
 
 $arguments = @(
-    "--profile", "web",
+    "--profile", "mentor",
     "--patch", $patch,
     "--host", "127.0.0.1",
     "--port", "$Port"
