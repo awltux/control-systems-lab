@@ -72,16 +72,10 @@ Run it from the repository root. The launcher binds to the local loopback addres
 Node.js 20 or newer is recommended. No package installation is needed.
 
 ```powershell
-node --test apps/12.1-first-order-time-constant/tests/model.test.js
-```
-
-Or:
-
-```powershell
 npm test
 ```
 
-The suite verifies the closed-form model, the 63.2% point, the 95% time, scaling, prediction tolerance, the frozen variants, and the absence of network or AI dependencies in the browser app.
+The suite verifies the closed-form model, the 63.2% point, the 95% time, scaling, prediction tolerance, the frozen variants, the absence of network or AI dependencies in the browser app, and the read-only mentor overlay.
 
 ## Boundaries of this pilot
 
