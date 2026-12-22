@@ -22,11 +22,39 @@ The first pilot is **App 12.1 — First-Order Time Constant** for Chapter 12, �
 
 The mentor is optional. The app's self-checks and help text remain the primary feedback, and the app works completely without AI.
 
-For a reader session, prefer a DSH profile with read-only access if your installation supports one. `AGENTS.md` states the role rules, but instructions alone are not a security boundary.
+For a reader session, use the read-only launcher below where available. `AGENTS.md` states the role rules, but instructions alone are not a security boundary.
+
+## Read-only mentor launch (Windows)
+
+From this folder:
+
+```powershell
+.\start-mentor.ps1
+```
+
+This starts a DSH web session on port 3088 from this workspace and applies [`mentor-readonly.patch.yml`](mentor-readonly.patch.yml). The overlay:
+
+- sets the DSH file sandbox to `read-only`;
+- disables approval prompts, so a file-write attempt is denied rather than escalated;
+- replaces the permission presets with a single read-only choice.
+
+It does not change the normal authoring profile. Use `-Port 3090` to choose another port, or `-DryRun` to print the command without starting DSH.
+
+This is a file-safety guardrail, not an operating-system account boundary, and it does not itself restrict every possible tool or network action. The mentor role instructions and the selected agent preset still apply. For a stricter separation, use a separate operating-system account or a narrower dedicated DSH agent preset.
+
+The equivalent command for other shells is:
+
+```text
+DSH_PERMISSION_MODE=read-only dsh --profile web --patch mentor-readonly.patch.yml --port 3088
+```
+
+Run it from the repository root.
 
 ## Repository map
 
 - [`AGENTS.md`](AGENTS.md) — reader-facing mentor instructions for DSH.
+- [`start-mentor.ps1`](start-mentor.ps1) — Windows launcher for a read-only mentor session.
+- [`mentor-readonly.patch.yml`](mentor-readonly.patch.yml) — the read-only permission overlay.
 - [`apps/12.1-first-order-time-constant/`](apps/12.1-first-order-time-constant/) — pilot app, reference model, variants, tests, specification, mentor pack, and book prompts.
 - [`exports/example-session.json`](exports/example-session.json) — example of the data the app exports for a mentor.
 - [`package.json`](package.json) — test command only; the browser app has no package dependencies.

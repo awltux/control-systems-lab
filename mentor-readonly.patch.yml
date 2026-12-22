@@ -1,0 +1,25 @@
+# Read-only overlay for a reader's DSH mentor session.
+#
+# Apply with start-mentor.ps1, or:
+#   dsh --profile web --patch mentor-readonly.patch.yml --port 3088
+#
+# This limits file effects through the DSH sandbox and deliberately removes
+# every writable permission preset. It is a guardrail for a learning session,
+# not an operating-system account boundary.
+
+- id: sandbox-policy
+  config:
+    mode: read-only
+    workspaceRoot: !!js process.cwd()
+
+- id: approval
+  config:
+    policy: never
+
+- id: permission
+  config:
+    presets:
+      read-only:
+        sandbox: read-only
+        approval: never
+    defaultPreset: read-only
