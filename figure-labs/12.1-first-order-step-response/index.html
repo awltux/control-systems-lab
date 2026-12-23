@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta
+      name="description"
+      content="An offline interactive experiment for Figure 12.1: compare a first-order step response's normalised and absolute views, vary K, u and tau, and inspect the 63.2% and 95% landmarks."
+    >
+    <title>Experiment 12.1 — The first-order step response</title>
+    <link rel="stylesheet" href="../shared/lab.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to the experiment</a>
+
+    <div class="lab-shell">
+      <header class="lab-hero">
+        <p class="eyebrow">Chapter 12 · Figure 12.1 experiment</p>
+        <h1>The first-order step response</h1>
+        <p class="lede">
+          Vary the gain K, the step u, and the time constant τ. Compare the
+          normalised shape with the absolute response, move the time marker,
+          and check where the initial tangent meets the final change. This is
+          the same analytic model as App 12.1 v0.1.0, with a normalised view,
+          landmarks, and an explicit time marker. Use “Pin image to top” to
+          keep the plot in view while you adjust the controls.
+        </p>
+        <div class="badge-row" aria-label="Experiment properties">
+          <span class="badge">Runs offline</span>
+          <span class="badge">No AI required</span>
+          <span class="badge">Same model as App 12.1</span>
+        </div>
+      </header>
+
+      <main id="main" class="lab-main">
+        <noscript>
+          <p class="noscript">
+            This experiment needs JavaScript. It makes no network requests and
+            stores no data. The static Figure 12.1 in the book still works
+            without it.
+          </p>
+        </noscript>
+
+        <div class="experiment-layout">
+          <section class="panel pin-target" aria-labelledby="diagram-heading">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">Live model view</p>
+                <h2 id="diagram-heading">The step response</h2>
+              </div>
+              <button id="pin-image" class="pin-button" type="button" aria-pressed="false">Pin image to top</button>
+            </div>
+            <svg
+              id="diagram"
+              class="diagram"
+              viewBox="0 0 920 560"
+              role="img"
+              aria-labelledby="diagram-title diagram-desc"
+            ></svg>
+            <p id="diagram-caption" class="diagram-caption"></p>
+            <p id="live-summary" class="visually-hidden" aria-live="polite"></p>
+          </section>
+
+          <aside class="panel controls-panel" aria-labelledby="controls-heading">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">First-order model</p>
+                <h2 id="controls-heading">Change the response</h2>
+              </div>
+            </div>
+
+            <p class="small">
+              The model starts at zero output and has one pole. It does not
+              include noise, delay, saturation, or a second time constant.
+            </p>
+
+            <div class="field">
+              <span id="view-label" class="field-label">View</span>
+              <div
+                class="segmented two-up"
+                role="radiogroup"
+                aria-labelledby="view-label"
+                aria-describedby="view-help"
+              >
+                <label>
+                  <input type="radio" name="view" value="normalised" checked>
+                  <span>Normalised</span>
+                </label>
+                <label>
+                  <input type="radio" name="view" value="absolute">
+                  <span>Absolute</span>
+                </label>
+              </div>
+              <p id="view-help" class="field-help">
+                Normalised plots y/(K u) against t/τ. Absolute plots y against t.
+              </p>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <div class="field-label">
+                  <label for="K">Steady-state gain K</label>
+                  <output id="K-value" for="K">1.0</output>
+                </div>
+                <input
+                  id="K"
+                  type="range"
+                  min="0.5"
+                  max="2.5"
+                  step="0.1"
+                  value="1.0"
+                  aria-describedby="K-help"
+                >
+                <p id="K-help" class="field-help">Output units per input unit.</p>
+              </div>
+
+              <div class="field">
+                <div class="field-label">
+                  <label for="u">Step size u</label>
+                  <output id="u-value" for="u">1.0</output>
+                </div>
+                <input
+                  id="u"
+                  type="range"
+                  min="0.5"
+                  max="2.0"
+                  step="0.1"
+                  value="1.0"
+                  aria-describedby="u-help"
+                >
+                <p id="u-help" class="field-help">Input units.</p>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <div class="field-label">
+                  <label for="tau">Time constant τ (s)</label>
+                  <output id="tau-value" for="tau">1.0</output>
+                </div>
+                <input
+                  id="tau"
+                  type="range"
+                  min="1"
+                  max="8"
+                  step="0.5"
+                  value="1.0"
+                  aria-describedby="tau-help"
+                >
+                <p id="tau-help" class="field-help">Time to cover 63.2% of the final change.</p>
+              </div>
+
+              <div class="field">
+                <div class="field-label">
+                  <label for="marker-tau">Marker at t/τ</label>
+                  <output id="marker-tau-value" for="marker-tau">1.0</output>
+                </div>
+                <input
+                  id="marker-tau"
+                  type="range"
+                  min="0"
+                  max="5"
+                  step="0.1"
+                  value="1.0"
+                  aria-describedby="marker-tau-help"
+                >
+                <p id="marker-tau-help" class="field-help">Move the marker; absolute time is shown in the readout.</p>
+              </div>
+            </div>
+
+            <div class="field">
+              <span class="field-label">Show in the image</span>
+              <label class="check-row" for="show-tangent">
+                <input id="show-tangent" type="checkbox" checked>
+                <span>Initial tangent</span>
+              </label>
+              <label class="check-row" for="show-final">
+                <input id="show-final" type="checkbox" checked>
+                <span>Final-change line</span>
+              </label>
+              <label class="check-row" for="show-landmarks">
+                <input id="show-landmarks" type="checkbox" checked>
+                <span>63.2% and 95% landmarks</span>
+              </label>
+              <label class="check-row" for="show-marker">
+                <input id="show-marker" type="checkbox" checked>
+                <span>Current time marker</span>
+              </label>
+            </div>
+
+            <div class="preset-grid" aria-label="Presets">
+              <button class="button preset-button" type="button" data-preset="figure">
+                <strong>Figure 12.1</strong>
+                <small>The normalised shape and its landmarks.</small>
+              </button>
+              <button class="button preset-button" type="button" data-preset="appExample">
+                <strong>App 12.1 example</strong>
+                <small>K = 2.0, u = 1.5, τ = 4.0 s.</small>
+              </button>
+              <button class="button preset-button" type="button" data-preset="doubleGain">
+                <strong>Double K</strong>
+                <small>Double the gain; the shape stays the same.</small>
+              </button>
+              <button class="button preset-button" type="button" data-preset="doubleStep">
+                <strong>Double u</strong>
+                <small>Double the step; compare the height with double K.</small>
+              </button>
+              <button class="button preset-button" type="button" data-preset="slow">
+                <strong>Slow process</strong>
+                <small>Increase τ; the final change stays fixed.</small>
+              </button>
+            </div>
+
+            <div class="button-row">
+              <button id="reset" class="button button-primary" type="button">
+                Reset to Figure 12.1
+              </button>
+            </div>
+          </aside>
+        </div>
+
+        <div class="results-grid">
+          <section class="panel" aria-labelledby="readout-heading">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">What the model records</p>
+                <h2 id="readout-heading">Response in numbers</h2>
+              </div>
+            </div>
+            <table class="readout-table">
+              <thead>
+                <tr>
+                  <th scope="col">Quantity</th>
+                  <th scope="col">Current value</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Final change K·u</th>
+                  <td class="value" id="final-change">—</td>
+                </tr>
+                <tr>
+                  <th scope="row">Marker time</th>
+                  <td class="value" id="marker-time">—</td>
+                </tr>
+                <tr>
+                  <th scope="row">Output at marker</th>
+                  <td class="value" id="marker-output">—</td>
+                </tr>
+                <tr>
+                  <th scope="row">Fraction at marker</th>
+                  <td class="value" id="marker-fraction">—</td>
+                </tr>
+                <tr>
+                  <th scope="row">Time to 95% (≈3τ)</th>
+                  <td class="value" id="time-95">—</td>
+                </tr>
+                <tr>
+                  <th scope="row">Pole</th>
+                  <td class="value" id="pole">—</td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="small">
+              Values refer to the change from the pre-step steady state, not to
+              an absolute level. The final change is K·u.
+            </p>
+          </section>
+
+          <section class="panel" aria-labelledby="notice-heading">
+            <h2 id="notice-heading">What to notice</h2>
+            <ul>
+              <li>K and u set the height of the final change. τ sets the timing.</li>
+              <li>At t = τ the curve has covered 63.2%. At t = 3τ it has covered 95.0%.</li>
+              <li>The initial tangent has slope K u / τ and meets the final-change line at t = τ.</li>
+              <li>Normalised view: K and u change the final value but not the curve. Absolute view shows that height directly.</li>
+              <li>Increase τ and the same shape takes longer; the final value does not move.</li>
+            </ul>
+          </section>
+        </div>
+
+        <details class="details">
+          <summary>How this model works</summary>
+          <p>
+            The response starts at zero and follows
+            <strong>y(t) = K u (1 − e<sup>−t/τ</sup>)</strong>. The initial
+            tangent is the line through the origin with slope K u / τ. The exact
+            95% time is τ ln(20), about 2.996τ; the 3τ point is a convenient
+            reading of about 95.0%.
+          </p>
+          <p class="small">
+            This is the same analytic model as App 12.1 v0.1.0. The figure lab
+            adds a normalised view and visual overlays; it is not a scored
+            practice surface. The scored exploration and prediction tasks remain
+            in App 12.1. The page does not simulate a sensor, noise, a delay, or
+            a second time constant.
+          </p>
+        </details>
+
+        <p class="note quiet">
+          The figure is a change from an equilibrium, not a measurement of a
+          real tank. The normalised view is the cleanest way to see the shape;
+          the absolute view shows why K and u matter for height.
+        </p>
+
+        <p class="small">
+          For the scored practice tasks, use
+          <a href="../../apps/12.1-first-order-time-constant/index.html">App 12.1 v0.1.0</a>.
+          This experiment is optional and is not scored.
+        </p>
+      </main>
+
+      <footer class="lab-footer">
+        <p>
+          Chapter 12 · Figure 12.1 experiment · offline, deterministic, no AI.
+          The static figure and the chapter's text remain the main route.
+        </p>
+      </footer>
+    </div>
+
+    <script src="../../apps/12.1-first-order-time-constant/model.js"></script>
+    <script src="../shared/lab-ui.js"></script>
+    <script src="model.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

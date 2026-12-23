@@ -1,5 +1,5 @@
 /*
- * Shared helpers for the Chapter 1 and Chapter 2 figure experiments.
+ * Shared helpers for the Chapter 1, Chapter 2, and Chapter 12 figure experiments.
  * No DOM framework, no network, no dependencies.
  */
 (function (root, factory) {
