@@ -62,6 +62,31 @@
     );
   }
 
+  function svgMathText(x, y, parts, options) {
+    const settings = options || {};
+    const size = settings.fontSize || 14;
+    const subSize = Math.max(8, size * 0.68);
+    const shift = size * 0.32;
+    const content = (typeof parts === "string" ? [parts] : parts)
+      .map(function (part) {
+        if (typeof part === "string") {
+          return escapeXml(part);
+        }
+        return (
+          `${escapeXml(part.base)}` +
+          `<tspan font-size="${subSize}" dy="${shift}">${escapeXml(part.sub)}</tspan>` +
+          `<tspan dy="${-shift}"></tspan>`
+        );
+      })
+      .join("");
+    return (
+      `<text x="${x}" y="${y}" font-size="${size}"` +
+      `${settings.anchor ? ` text-anchor="${settings.anchor}"` : ""}` +
+      `${settings.weight ? ` font-weight="${settings.weight}"` : ""}` +
+      ` fill="${settings.fill || COLORS.ink}">${content}</text>`
+    );
+  }
+
   function rectBox(x, y, width, height, options) {
     const settings = options || {};
     return (
@@ -139,25 +164,25 @@
     parts.push(
       `<line x1="${sourceX}" y1="${top}" x2="115" y2="${top}" stroke="${COLORS.line}" stroke-width="1.8"/>`,
       `<rect x="115" y="${top - 18}" width="80" height="36" fill="${COLORS.paper}" stroke="${COLORS.teal}" stroke-width="2"/>`,
-      svgText(155, top - 28, "R1", { fontSize: 15, weight: 700, anchor: "middle", fill: COLORS.tealDark }),
+      svgMathText(155, top - 28, [{ base: "R", sub: "1" }], { fontSize: 15, weight: 700, anchor: "middle", fill: COLORS.tealDark }),
       `<line x1="195" y1="${top}" x2="${nodeX}" y2="${top}" stroke="${COLORS.line}" stroke-width="1.8"/>`,
       `<line x1="${nodeX}" y1="${top}" x2="${branch3X}" y2="${top}" stroke="${COLORS.line}" stroke-width="1.8"/>`,
       `<circle cx="${nodeX}" cy="${top}" r="5" fill="${COLORS.amber}"/>`,
       svgText(nodeX + 10, top - 10, "A", { fontSize: 17, weight: 700, fill: COLORS.amber }),
       `<line x1="${nodeX}" y1="${top}" x2="${nodeX}" y2="250" stroke="${COLORS.line}" stroke-width="1.8"/>`,
       `<rect x="${nodeX - 25}" y="250" width="50" height="80" fill="${COLORS.paper}" stroke="${COLORS.teal}" stroke-width="2"/>`,
-      svgText(nodeX - 34, 292, "R2", { fontSize: 15, weight: 700, anchor: "end", fill: COLORS.tealDark }),
+      svgMathText(nodeX - 34, 292, [{ base: "R", sub: "2" }], { fontSize: 15, weight: 700, anchor: "end", fill: COLORS.tealDark }),
       `<line x1="${nodeX}" y1="330" x2="${nodeX}" y2="${bottom}" stroke="${COLORS.line}" stroke-width="1.8"/>`,
       `<line x1="${branch3X}" y1="${top}" x2="${branch3X}" y2="250" stroke="${COLORS.line}" stroke-width="1.8"/>`,
       `<rect x="${branch3X - 25}" y="250" width="50" height="80" fill="${COLORS.paper}" stroke="${COLORS.teal}" stroke-width="2"/>`,
-      svgText(branch3X + 34, 292, "R3", { fontSize: 15, weight: 700, fill: COLORS.tealDark }),
+      svgMathText(branch3X + 34, 292, [{ base: "R", sub: "3" }], { fontSize: 15, weight: 700, fill: COLORS.tealDark }),
       `<line x1="${branch3X}" y1="330" x2="${branch3X}" y2="${bottom}" stroke="${COLORS.line}" stroke-width="1.8"/>`,
       `<line x1="${sourceX}" y1="${bottom}" x2="${branch3X}" y2="${bottom}" stroke="${COLORS.line}" stroke-width="1.8"/>`,
       `<line x1="${sourceX}" y1="${top}" x2="${sourceX}" y2="317" stroke="${COLORS.line}" stroke-width="1.8"/>`,
       `<line x1="${sourceX - 18}" y1="317" x2="${sourceX + 18}" y2="317" stroke="${COLORS.coral}" stroke-width="2.6"/>`,
       `<line x1="${sourceX - 11}" y1="330" x2="${sourceX + 11}" y2="330" stroke="${COLORS.coral}" stroke-width="2.6"/>`,
       `<line x1="${sourceX}" y1="330" x2="${sourceX}" y2="${bottom}" stroke="${COLORS.line}" stroke-width="1.8"/>`,
-      svgText(sourceX - 32, 308, "Vs", { fontSize: 15, weight: 700, anchor: "end", fill: COLORS.coral }),
+      svgMathText(sourceX - 32, 308, [{ base: "V", sub: "s" }], { fontSize: 15, weight: 700, anchor: "end", fill: COLORS.coral }),
       svgText(sourceX - 36, 300, "+", { fontSize: 18, weight: 700, anchor: "end", fill: COLORS.coral }),
       svgText(sourceX - 36, 342, "−", { fontSize: 18, weight: 700, anchor: "end", fill: COLORS.coral }),
       `<path d="M 220 158 L 240 180 L 220 202" fill="none" stroke="${COLORS.amber}" stroke-width="1.8"/>`,
@@ -166,8 +191,15 @@
       svgText(344, 225, "i2", { fontSize: 15, weight: 700, fill: COLORS.amber }),
       `<path d="M 422 215 L 422 235" fill="none" stroke="${COLORS.amber}" stroke-width="1.8" marker-end="url(#arrow-amber)"/>`,
       svgText(434, 225, "i3", { fontSize: 15, weight: 700, fill: COLORS.amber }),
-      svgText(155, 505, `Vs = ${result.sourceVoltageV.toFixed(0)} V`, { fontSize: 14, fill: COLORS.body }),
-      svgText(155, 530, `R1 = ${result.seriesResistanceOhm.toFixed(0)} Ω, R2 = ${result.branch2ResistanceOhm.toFixed(0)} Ω, R3 = ${result.branch3ResistanceOhm.toFixed(0)} Ω`, { fontSize: 14, fill: COLORS.body }),
+      svgMathText(155, 505, [{ base: "V", sub: "s" }, ` = ${result.sourceVoltageV.toFixed(0)} V`], { fontSize: 14, fill: COLORS.body }),
+      svgMathText(155, 530, [
+        { base: "R", sub: "1" },
+        ` = ${result.seriesResistanceOhm.toFixed(0)} Ω, `,
+        { base: "R", sub: "2" },
+        ` = ${result.branch2ResistanceOhm.toFixed(0)} Ω, `,
+        { base: "R", sub: "3" },
+        ` = ${result.branch3ResistanceOhm.toFixed(0)} Ω`,
+      ], { fontSize: 14, fill: COLORS.body }),
     );
 
     // Balance panel.
@@ -187,7 +219,13 @@
       },
       {
         title: "KVL loop 1",
-        equation: "Vs = vR1 + vR2",
+        equation: [
+          { base: "V", sub: "s" },
+          " = ",
+          { base: "V", sub: "R1" },
+          " + ",
+          { base: "V", sub: "R2" },
+        ],
         left: { value: result.sourceVoltageV, color: COLORS.teal },
         right: [
           { value: result.resistorVoltagesV.vR1, color: "#1d8f86" },
@@ -199,7 +237,13 @@
       },
       {
         title: "KVL loop 2",
-        equation: "Vs = vR1 + vR3",
+        equation: [
+          { base: "V", sub: "s" },
+          " = ",
+          { base: "V", sub: "R1" },
+          " + ",
+          { base: "V", sub: "R3" },
+        ],
         left: { value: result.sourceVoltageV, color: COLORS.teal },
         right: [
           { value: result.resistorVoltagesV.vR1, color: "#1d8f86" },
@@ -211,7 +255,11 @@
       },
       {
         title: "Outer loop",
-        equation: "vR2 = vR3",
+        equation: [
+          { base: "V", sub: "R2" },
+          " = ",
+          { base: "V", sub: "R3" },
+        ],
         left: { value: result.resistorVoltagesV.vR2, color: COLORS.coral },
         right: [{ value: result.resistorVoltagesV.vR3, color: "#d88b78" }],
         unit: "V",
@@ -238,7 +286,7 @@
       parts.push(
         rectBox(balanceX, y, 390, 104, { fill: card.background, stroke: card.color, strokeWidth: 1.2, rx: 10 }),
         svgText(balanceX + 16, y + 22, card.title, { fontSize: 15, weight: 700, fill: card.color }),
-        svgText(balanceX + 16, y + 44, card.equation, { fontSize: 14, fill: COLORS.body }),
+        svgMathText(balanceX + 16, y + 44, card.equation, { fontSize: 14, fill: COLORS.body }),
         svgText(balanceX + 16, y + 64, `${formatNumber(card.left.value, 3)} ${card.unit} = ${rightText}`, { fontSize: 13, weight: 700, fill: COLORS.body }),
         `<rect x="${barX}" y="${barY}" width="${barWidth}" height="6" rx="3" fill="${card.left.color}"/>`,
       );

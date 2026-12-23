@@ -66,8 +66,8 @@
               </div>
             </div>
             <p class="small">
-              The source is a DC voltage. R1 is in series with the parallel pair
-              R2 and R3. All resistances are positive.
+              The source is a DC voltage. R<sub>1</sub> is in series with the parallel pair
+              R<sub>2</sub> and R<sub>3</sub>. All resistances are positive.
             </p>
 
             <div class="field">
@@ -82,7 +82,7 @@
             <div class="field-row">
               <div class="field">
                 <div class="field-label">
-                  <label for="r1">Series R1</label>
+                  <label for="r1">Series R<sub>1</sub></label>
                   <output id="r1-value" for="r1">2 Ω</output>
                 </div>
                 <input id="r1" type="range" min="1" max="10" step="1" value="2" aria-describedby="r1-help">
@@ -90,7 +90,7 @@
               </div>
               <div class="field">
                 <div class="field-label">
-                  <label for="r2">Branch R2</label>
+                  <label for="r2">Branch R<sub>2</sub></label>
                   <output id="r2-value" for="r2">4 Ω</output>
                 </div>
                 <input id="r2" type="range" min="1" max="10" step="1" value="4" aria-describedby="r2-help">
@@ -100,7 +100,7 @@
 
             <div class="field">
               <div class="field-label">
-                <label for="r3">Branch R3</label>
+                <label for="r3">Branch R<sub>3</sub></label>
                 <output id="r3-value" for="r3">4 Ω</output>
               </div>
               <input id="r3" type="range" min="1" max="10" step="1" value="4" aria-describedby="r3-help">
@@ -110,23 +110,23 @@
             <div class="preset-grid" aria-label="Presets">
               <button class="button preset-button" type="button" data-preset="figure">
                 <strong>Figure 7.1</strong>
-                <small>12 V, R1 = 2 Ω, R2 = R3 = 4 Ω.</small>
+                <small>12 V, R<sub>1</sub> = 2 Ω, R<sub>2</sub> = R<sub>3</sub> = 4 Ω.</small>
               </button>
               <button class="button preset-button" type="button" data-preset="balancedBranches">
                 <strong>Balanced branches</strong>
-                <small>R2 = R3 = 4 Ω.</small>
+                <small>R<sub>2</sub> = R<sub>3</sub> = 4 Ω.</small>
               </button>
               <button class="button preset-button" type="button" data-preset="unequalBranches">
                 <strong>Unequal branches</strong>
-                <small>R2 = 2 Ω, R3 = 8 Ω.</small>
+                <small>R<sub>2</sub> = 2 Ω, R<sub>3</sub> = 8 Ω.</small>
               </button>
               <button class="button preset-button" type="button" data-preset="highSeries">
                 <strong>High series resistance</strong>
-                <small>R1 = 8 Ω.</small>
+                <small>R<sub>1</sub> = 8 Ω.</small>
               </button>
               <button class="button preset-button" type="button" data-preset="lowBranches">
                 <strong>Low branch resistances</strong>
-                <small>R2 = R3 = 2 Ω.</small>
+                <small>R<sub>2</sub> = R<sub>3</sub> = 2 Ω.</small>
               </button>
             </div>
 
@@ -152,9 +152,9 @@
                 <tr><th scope="row">Branch current i2</th><td class="value" id="i2-value">—</td></tr>
                 <tr><th scope="row">Branch current i3</th><td class="value" id="i3-value">—</td></tr>
                 <tr><th scope="row">KCL residual i1 − i2 − i3</th><td class="value" id="kcl-value">—</td></tr>
-                <tr><th scope="row">KVL loop 1 residual Vs − vR1 − vR2</th><td class="value" id="kvl1-value">—</td></tr>
-                <tr><th scope="row">KVL loop 2 residual Vs − vR1 − vR3</th><td class="value" id="kvl2-value">—</td></tr>
-                <tr><th scope="row">Outer loop residual vR2 − vR3</th><td class="value" id="outer-value">—</td></tr>
+                <tr><th scope="row">KVL loop 1 residual V<sub>s</sub> − V<sub>R1</sub> − V<sub>R2</sub></th><td class="value" id="kvl1-value">—</td></tr>
+                <tr><th scope="row">KVL loop 2 residual V<sub>s</sub> − V<sub>R1</sub> − V<sub>R3</sub></th><td class="value" id="kvl2-value">—</td></tr>
+                <tr><th scope="row">Outer loop residual V<sub>R2</sub> − V<sub>R3</sub></th><td class="value" id="outer-value">—</td></tr>
               </tbody>
             </table>
             <p class="small">The residuals are numerical checks; they should be zero within rounding.</p>
@@ -163,7 +163,7 @@
           <section class="panel" aria-labelledby="notice-heading">
             <h2 id="notice-heading">What to notice</h2>
             <ul>
-              <li>At the shared node, the current entering from R1 equals the sum of the currents leaving through R2 and R3.</li>
+              <li>At the shared node, the current entering from R<sub>1</sub> equals the sum of the currents leaving through R<sub>2</sub> and R<sub>3</sub>.</li>
               <li>Around each closed loop, the source rise equals the sum of the resistor voltage drops.</li>
               <li>Changing one branch resistance changes both branch currents and the node voltage.</li>
               <li>The two parallel branches have the same node voltage, but their currents differ when their resistances differ.</li>
@@ -175,12 +175,12 @@
         <details class="details">
           <summary>How the network is solved</summary>
           <p>
-            The parallel pair has <strong>R2 || R3 = R2R3/(R2+R3)</strong>. The
-            source current is <strong>i1 = Vs/(R1 + R2||R3)</strong>, and the node
-            voltage is <strong>vA = i1(R2||R3)</strong>. The branch currents are
-            <strong>i2 = vA/R2</strong> and <strong>i3 = vA/R3</strong>. The voltage
-            drops are <strong>vR1 = i1R1</strong>, <strong>vR2 = vA</strong>, and
-            <strong>vR3 = vA</strong>.
+            The parallel pair has <strong>R<sub>2</sub> || R<sub>3</sub> = R<sub>2</sub>R<sub>3</sub>/(R<sub>2</sub>+R<sub>3</sub>)</strong>. The
+            source current is <strong>i1 = V<sub>s</sub>/(R<sub>1</sub> + R<sub>2</sub>||R<sub>3</sub>)</strong>, and the node
+            voltage is <strong>V<sub>A</sub> = i1(R<sub>2</sub>||R<sub>3</sub>)</strong>. The branch currents are
+            <strong>i2 = V<sub>A</sub>/R<sub>2</sub></strong> and <strong>i3 = V<sub>A</sub>/R<sub>3</sub></strong>. The voltage
+            drops are <strong>V<sub>R1</sub> = i1R<sub>1</sub></strong>, <strong>V<sub>R2</sub> = V<sub>A</sub></strong>, and
+            <strong>V<sub>R3</sub> = V<sub>A</sub></strong>.
           </p>
           <p class="small">
             KVL and KCL are identities of the network equations, not controller
