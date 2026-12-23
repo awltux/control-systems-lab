@@ -66,7 +66,6 @@
     const settings = options || {};
     const size = settings.fontSize || 14;
     const subSize = Math.max(8, size * 0.68);
-    const shift = size * 0.32;
     const content = (typeof parts === "string" ? [parts] : parts)
       .map(function (part) {
         if (typeof part === "string") {
@@ -74,8 +73,7 @@
         }
         return (
           `${escapeXml(part.base)}` +
-          `<tspan font-size="${subSize}" dy="${shift}">${escapeXml(part.sub)}</tspan>` +
-          `<tspan dy="${-shift}"></tspan>`
+          `<tspan font-size="${subSize}" baseline-shift="sub">${escapeXml(part.sub)}</tspan>`
         );
       })
       .join("");
