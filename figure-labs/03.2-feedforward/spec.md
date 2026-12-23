@@ -7,7 +7,7 @@
 | Title | Feedback and feedforward |
 | Book figure | Chapter 3, Figure 3.2 |
 | Page | `figure-labs/03.2-feedforward/index.html` |
-| Model type | Static topology check, not a dynamic simulation |
+| Model type | Static topology check plus a separate illustrative fixed-parameter time view |
 
 ## Purpose
 
@@ -22,9 +22,11 @@ covered, what remains for feedback, and the warnings. The static topology is:
 - a door-state sensor measuring that disturbance; and
 - a feedforward block from the door state to the actuator/plant input.
 
-The page is a topology check. It does not simulate a time response, choose a
-controller gain, or add a controller rule. It never claims that a controller
-action has occurred or that the greenhouse has reached a new steady state.
+The topology panel is a check. It does not simulate a time response, choose a
+controller gain, or add a controller rule. A separate time view below it uses
+fixed illustrative greenhouse and controller parameters to compare the
+configurations and their measurements. That time view is a teaching comparison,
+not a controller design or a measured greenhouse.
 
 ## Controls
 
@@ -47,6 +49,10 @@ The page shows the active paths, the feedforward action and door coverage, the
 known door disturbance covered check, what remains for feedback, the warnings,
 a detailed status paragraph, a concise message, and a visible diagram caption.
 The checklist and warning text are the readouts; colour is never the only cue.
+The separate time view shows a five-configuration temperature comparison and
+the selected configuration's door measurement, error, feedback correction,
+feedforward correction, and total heater power. The topology controls also
+select the configuration shown in the time view.
 
 ## State model
 
@@ -87,6 +93,47 @@ What remains for feedback:
 The Figure 3.2 preset has feedback on, feedforward on, the door measured, and
 the correct sign. The door disturbance is covered, and feedback remains the
 fallback for other disturbances and model error.
+
+## Illustrative time view
+
+The time view is a separate `time-model.js` UMD module. It uses the static
+model's normalized topology settings and fixed illustrative parameters:
+
+| Parameter | Illustrative value |
+|---|---|
+| Reference temperature | 20 °C |
+| Ambient temperature | 10 °C |
+| Initial temperature | 20 °C |
+| Thermal capacity C | 2 000 J/°C |
+| Loss coefficient k | 80 W/°C |
+| Nominal heater power | 800 W |
+| Temperature controller | 80 W/°C proportional correction |
+| Door opening time | 20 s |
+| Actual door loss | 600 W |
+| Feedforward model prediction | 500 W |
+
+The plant is
+
+$$
+C\frac{dT}{dt}=u_0+K_p e+u_{ff}-k(T-T_{amb})-d,
+$$
+
+where $e=20-T$ when feedback is active and $u_{ff}$ is the correct-sign or
+reversed-sign feedforward action when feedforward is active and the door state is
+measured. The simulation uses 0.2 s steps over 0–120 s. The door opens at 20 s.
+The actual door loss of 600 W is deliberately larger than the feedforward
+model's 500 W, so feedforward cannot remove the model error; feedback must handle
+the residual. The component is illustrative and does not model a real greenhouse,
+sensor noise, sensor lag, actuator saturation, or transport delay.
+
+The comparison graph shows the temperature traces of five presets: both paths,
+feedback only, feedforward only, reversed sign, and door not measured. The
+door-not-measured trace overlaps the feedback-only trace because feedforward has
+no input. The selected configuration is highlighted. The detail graph shows the
+current topology's measured door state (when measured), error (when feedback is
+on), feedback correction, feedforward correction, and total heater power. An
+unavailable signal is labelled rather than drawn as zero. The door event is
+marked at 20 s.
 
 ## Warnings
 
@@ -150,7 +197,18 @@ Additional result details:
 - `statusParts` separates `feedback`, `feedforward`, `door`, `coverage`,
   `remainingForFeedback`, and `topology`.
 - `warnings` is the ordered warning list described above.
-- `message` is the concise summary used for the polite live region.
+- `message` is the concise summary for the topology panel.
+
+The time UMD module (`fig-3.2-time`) exports `MODEL_ID`, `VERSION`, `TITLE`,
+`DURATION`, `DT`, `DOOR_OPEN_TIME`, `FIXED`, `COMPARISON_KEYS`,
+`simulate(input)`, `compare()`, and `labelFor(settings)`. `simulate` returns
+`settings`, `label`, `comparisonKey`, `feedbackActive`, `feedforwardActive`,
+`feedforwardBlocked`, `signReversed`, `doorMeasurementEnabled`, `samples`,
+`finalSample`, `message`, and the fixed parameters. Each sample contains time,
+temperature, error (or null when feedback is off), feedback and feedforward
+corrections, total heater power, measured door state (or null), physical door
+state, actual door loss, and path flags. `compare()` returns the five canonical
+presets with the same fixed plant and controller.
 
 ## Presets
 
@@ -191,27 +249,33 @@ feedforward block, with the feedforward path entering the actuator/plant
 input.
 
 The feedback-only, feedforward-only, both-paths, door-not-measured, and
-reversed-sign presets are topology comparisons. They do not add a controller
-gain, a controller rule, a time response, or a new steady state. Showing the
+reversed-sign presets are topology comparisons. The static topology panel does
+not add a controller gain, a controller rule, or a time response. Showing the
 door opening as a disturbance and the feedforward block as driving the
 actuator/plant input follows the static example; the reversed-sign and
-door-not-measured warnings make the information limits explicit.
+door-not-measured warnings make the information limits explicit. The separate
+time view uses a fixed illustrative controller and plant only for comparison; it
+does not change the topology panel's meaning or become a controller design.
 
 ## Deliberate limitations
 
-- This is a static topology check, not a simulation. It does not calculate
+- The topology panel is a static check, not a simulation. It does not calculate
   greenhouse temperature, actuator effort, settling time, overshoot, or any
   other time response.
-- The controller is a block only. No controller gain or controller rule is
-  chosen.
-- Feedforward can cover only the measured door disturbance. Feedback remains
-  necessary for other disturbances and model error, even when feedforward is
-  active.
-- A reversed feedforward sign makes the known door disturbance worse, but the
-  page does not quantify the worsened temperature; feedback must remove the
-  resulting error if it is active.
+- The controller in the topology is a block only. The separate time view uses a
+  fixed illustrative proportional controller; its gain is not a design
+  recommendation.
+- The time view uses a linear lumped thermal model, ideal temperature sensing,
+  no actuator saturation or delay, and an intentionally imperfect feedforward
+  model. It is not a real greenhouse or a controller design.
+- Feedforward can cover only the measured door disturbance and its model. Feedback
+  remains necessary for model error and other disturbances, even when
+  feedforward is active.
+- A reversed feedforward sign makes the known door disturbance worse; the time
+  view illustrates that effect, but it does not constitute a design.
 - If the door state is not measured, the page does not invent a feedforward
-  action: the path is inactive and the page warns.
+  action: the path is inactive, the detail graph labels it, and the topology
+  panel warns.
 - There is no scored practice, answer key, or AI mentor for this page.
 
 ## Accessibility and offline behaviour
@@ -222,18 +286,21 @@ door-not-measured warnings make the information limits explicit.
   feedback, warnings, a detailed status, and a concise message. The diagram
   uses text labels and path colours with distinct labels, so colour is not the
   only cue.
-- The live SVG has a `<title>`, a dynamic `<desc>`, text labels, and a visible
-  caption. `#live-summary` is a debounced polite live region announcing the
-  result message.
+- The live topology SVG has a `<title>`, a dynamic `<desc>`, text labels, and a
+  visible caption. `#live-summary` is a debounced polite live region announcing
+  both the topology result and the time-view result.
+- The time graphs have their own `<title>` and dynamic `<desc>`, labelled
+  axes, text legends, fixed axes, a marked door event, and a visible caption.
+  Missing signals are labelled rather than drawn as zero.
 - The pin/unpin control is a keyboard-operable toggle with `aria-pressed` and
-  keeps the same SVG in view.
+  keeps the topology SVG in view. The time views remain below it.
 - The page uses the shared stylesheet and shared UI helper. It makes no
   network request, uses no remote fonts or scripts, stores nothing, and makes
   no AI call. It opens from `file://`.
 - Without JavaScript it shows a no-script notice; the static figure remains
   the fallback. The layout has no horizontal overflow at 320–390 CSS px.
-- Nothing is committed, and no README, package manifest, shared design file,
-  existing lab, or book file is changed by this experiment.
+- The topology check remains a static information-path test; the time view is
+  an illustrative fixed-parameter comparison, not a controller design.
 
 ## Tests
 
@@ -241,12 +308,16 @@ Run from the learner workspace root:
 
 ```powershell
 node --test figure-labs/03.2-feedforward/tests/model.test.js
+node --test figure-labs/03.2-feedforward/tests/time-model.test.js
 ```
 
-The tests cover model identity, defaults, the Figure preset, every preset,
-feedback-only, feedforward-only, both-paths, door-not-measured, reversed-sign,
-active-path and coverage logic, what remains for feedback, warnings, invalid
-booleans and signs, non-mutation, determinism, the absence of controller gains
-or dynamic claims, offline/no-network/no-storage/no-AI rules, labelled
-controls, readouts, the polite live region, the pin control, the diagram title
-and description, and the page’s explicit topology limits.
+The tests cover the topology model identity, defaults, Figure preset, every
+preset, feedback-only, feedforward-only, both-paths, door-not-measured,
+reversed-sign, active-path and coverage logic, what remains for feedback,
+warnings, invalid booleans and signs, non-mutation, determinism, the absence of
+dynamic claims in the topology panel, and offline/no-network/no-storage/no-AI
+rules. The time-model tests cover the fixed event time, configuration ordering,
+error and command signals, model-error residual, reversed action, blocked
+feedforward, no-path behavior, deterministic samples, and the no-controller-design
+boundary. Page tests cover labelled controls, readouts, the polite live region,
+the pin control, both SVG titles and descriptions, and no duplicate ids.

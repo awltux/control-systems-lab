@@ -6,7 +6,7 @@
     <meta name="color-scheme" content="light">
     <meta
       name="description"
-      content="An offline topology check for Figure 3.2: the greenhouse feedback and feedforward example. Switch the temperature feedback, door-state feedforward, door measurement, and feedforward sign, and see the active paths, coverage, and warnings. No time response and no controller gain is modeled."
+      content="An offline topology check and illustrative comparison for Figure 3.2: the greenhouse feedback and feedforward example. Switch the temperature feedback, door-state feedforward, door measurement, and feedforward sign, and see active paths, coverage, warnings, and time graphs of temperature, error, feedback, feedforward, door measurement, and heater power."
     >
     <title>Experiment 3.2 — Feedback and feedforward</title>
     <link rel="stylesheet" href="../shared/lab.css">
@@ -19,26 +19,27 @@
         <p class="eyebrow">Chapter 3 · Figure 3.2 experiment</p>
         <h1>Feedback and feedforward</h1>
         <p class="lede">
-          This is a static topology check of the Figure 3.2 greenhouse example,
-          not a dynamic simulation. The temperature feedback loop runs from the
+          The upper panel is a static topology check of the Figure 3.2
+          greenhouse example. The temperature feedback loop runs from the
           reference temperature through the comparator, controller,
           actuator/heater, plant/greenhouse, and output temperature, with a
           temperature sensor and measurement returning to the comparator. A
           door opening is the load disturbance; a door-state sensor measures
           the door state, and the feedforward model predicts the heat loss and
-          drives the actuator/plant input. The Figure 3.2 preset has feedback, feedforward, the door
-          measured, and the correct sign. Switch a path or the sign to see
-          which paths are active, whether the known door disturbance is
-          covered, what remains for feedback, and any warnings. No time
-          response, controller gain, or controller rule is modeled. Use “Pin
-          image to top” to keep the diagram in view while you change the
-          topology.
+          drives the actuator/plant input. The Figure 3.2 preset has feedback,
+          feedforward, the door measured, and the correct sign. Switch a path
+          or the sign to see active paths, coverage, and warnings. The separate
+          time view below uses a fixed, clearly labelled illustrative
+          greenhouse and controller so you can compare the configurations'
+          temperature, error, feedback correction, feedforward correction, door
+          measurement, and heater power. It is not a controller design. Use
+          “Pin image to top” to keep the topology in view while you change it.
         </p>
         <div class="badge-row" aria-label="Experiment properties">
           <span class="badge">Runs offline</span>
           <span class="badge">No AI required</span>
           <span class="badge">Topology check</span>
-          <span class="badge">No time response</span>
+          <span class="badge">Illustrative time view</span>
         </div>
       </header>
 
@@ -81,8 +82,9 @@
 
             <p class="small">
               The greenhouse and its components are fixed. These controls
-              switch the information paths and the feedforward sign. They do
-              not simulate the temperature or choose a controller gain.
+              switch the information paths and the feedforward sign in the
+              topology check. The separate time view uses a fixed illustrative
+              plant and controller and does not choose a controller gain.
             </p>
 
             <div class="field" role="group" aria-labelledby="paths-label">
@@ -230,12 +232,45 @@
             <p id="what-remains"></p>
             <p id="message" class="small"></p>
             <p class="note quiet">
-              This is a topology check. No time response, controller gain, or
-              controller rule is modeled, and no controller action or new
-              steady state is claimed.
+              The topology panel models no time. The separate time view below
+              is illustrative; it uses a fixed plant and controller and does
+              not claim a controller design.
             </p>
           </section>
         </div>
+
+        <section class="panel" aria-labelledby="time-heading">
+          <div class="panel-heading">
+            <div>
+              <p class="section-kicker">Illustrative time view</p>
+              <h2 id="time-heading">How the configurations affect the measurements</h2>
+            </div>
+          </div>
+          <p class="small">
+            The upper graph compares the five topology presets. The lower graph
+            shows the selected configuration's measured door state, error,
+            feedback correction, feedforward correction, and total heater
+            power. The door opens at 20 s; the actual loss is 600 W, while the
+            feedforward model predicts 500 W. This is a fixed illustrative
+            comparison, not a controller design.
+          </p>
+          <svg
+            id="time-comparison"
+            class="diagram"
+            viewBox="0 0 900 400"
+            role="img"
+            aria-labelledby="time-comparison-title time-comparison-desc"
+          ></svg>
+          <p id="time-comparison-caption" class="diagram-caption"></p>
+          <svg
+            id="time-detail"
+            class="diagram"
+            viewBox="0 0 900 620"
+            role="img"
+            aria-labelledby="time-detail-title time-detail-desc"
+          ></svg>
+          <p id="time-caption" class="diagram-caption"></p>
+        </section>
 
         <section class="panel" aria-labelledby="notice-heading">
           <h2 id="notice-heading">What to notice</h2>
@@ -246,18 +281,20 @@
             <li>Feedforward alone covers the measured door opening but has no temperature measurement to correct other disturbances.</li>
             <li>If feedforward is on but the door state is not measured, the feedforward path has no input and is inactive. The page issues a warning.</li>
             <li>If the feedforward sign is reversed, the feedforward action adds to the door disturbance instead of opposing it. The page issues a warning.</li>
-            <li>The controller is a block only. No controller gain or controller rule is chosen, and no time response is simulated.</li>
+            <li>The topology controller is a block only. The separate time view uses a fixed illustrative controller so the configurations can be compared; it is not a controller design.</li>
           </ul>
         </section>
 
         <details class="details">
-          <summary>How this topology check works</summary>
+          <summary>How the topology check and time view work</summary>
           <p>
-            The temperature feedback loop compares the measured temperature
-            with the reference. Its controller block, drive path, and
-            greenhouse are shown, but the page does not calculate a temperature
-            or a time response. The controller is a block only: no controller
-            gain or controller rule is chosen.
+            The topology panel's temperature feedback loop compares the
+            measured temperature with the reference. Its controller block,
+            drive path, and greenhouse are shown, but that panel does not
+            calculate a temperature or a time response. The controller there is
+            a block only: no controller gain or controller rule is chosen.
+            The separate time view uses a fixed illustrative plant and
+            proportional controller to compare the topology presets.
           </p>
           <p>
             The door opening is the load disturbance at the greenhouse. A
@@ -282,15 +319,17 @@
             feedback, door-state feedforward, the door measured, and the
             correct feedforward sign. The feedback-only, feedforward-only,
             both-paths, door-not-measured, and reversed-sign presets are
-            topology comparisons. No controller gain, controller rule, or time
-            response is added by any preset.
+            topology comparisons. The topology panel adds no controller gain,
+            controller rule, or time response; the separate time view is the
+            illustrative comparison.
           </p>
         </details>
 
         <p class="note quiet">
-          This is a static topology check. The page does not claim that a
-          controller action has occurred, that the greenhouse has reached a new
-          steady state, or that either path has a time response.
+          The topology panel is static. The time view is illustrative and uses
+          a fixed plant, a fixed proportional controller, and an intentionally
+          imperfect feedforward model; it is not a controller design or a
+          measured greenhouse.
         </p>
       </main>
 
@@ -304,6 +343,7 @@
 
     <script src="../shared/lab-ui.js"></script>
     <script src="model.js"></script>
+    <script src="time-model.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

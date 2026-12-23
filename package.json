@@ -4,6 +4,6 @@
   "private": true,
   "description": "Reader-facing companion workspace for Control Systems: From Beginner to Expert",
   "scripts": {
-    "test": "node --test apps/12.1-first-order-time-constant/tests/model.test.js tests/mentor-mode.test.js figure-labs/01.1-schedule-vs-thermostat/tests/model.test.js figure-labs/01.2-open-vs-feedback/tests/model.test.js figure-labs/02.1-design-cycle/tests/model.test.js figure-labs/02.2-specification-ladder/tests/model.test.js figure-labs/03.1-loop-signals/tests/model.test.js figure-labs/03.1-loop-signals/tests/time-model.test.js figure-labs/03.2-feedforward/tests/model.test.js figure-labs/04.1-tank-balance/tests/model.test.js figure-labs/04.2-heater-balance/tests/model.test.js figure-labs/12.1-first-order-step-response/tests/model.test.js"
+    "test": "node --test apps/12.1-first-order-time-constant/tests/model.test.js tests/mentor-mode.test.js figure-labs/01.1-schedule-vs-thermostat/tests/model.test.js figure-labs/01.2-open-vs-feedback/tests/model.test.js figure-labs/02.1-design-cycle/tests/model.test.js figure-labs/02.2-specification-ladder/tests/model.test.js figure-labs/03.1-loop-signals/tests/model.test.js figure-labs/03.1-loop-signals/tests/time-model.test.js figure-labs/03.2-feedforward/tests/model.test.js figure-labs/03.2-feedforward/tests/time-model.test.js figure-labs/04.1-tank-balance/tests/model.test.js figure-labs/04.2-heater-balance/tests/model.test.js figure-labs/12.1-first-order-step-response/tests/model.test.js"
   }
 }

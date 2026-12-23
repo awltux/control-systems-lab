@@ -78,7 +78,7 @@ test("the defaults and Figure 3.2 preset match the static example", () => {
   assert.match(result.message, /no controller gain is modeled/i);
 });
 
-test("the model never claims a dynamic response, controller action, or new steady state", () => {
+test("the topology model makes no dynamic or controller claim", () => {
   const result = model.analyze(model.DEFAULTS);
 
   assert.equal(result.checks.topologyOnly, true);
@@ -88,8 +88,8 @@ test("the model never claims a dynamic response, controller action, or new stead
   assert.equal(result.checks.controllerHasActed, false);
   assert.equal(result.checks.newSteadyStateClaimed, false);
   assert.match(result.status, /not a dynamic simulation/i);
-  assert.match(result.status, /no time response and no controller gain are modeled/i);
-  assert.match(result.message, /This is a topology check, not a time response/i);
+  assert.match(result.status, /no time response and no controller gain/i);
+  assert.match(result.message, /topology panel is a check, not a time response/i);
 });
 
 test("the required presets are present with labels and complete settings", () => {
@@ -402,22 +402,30 @@ test("the page is offline, stores nothing, and makes no AI or network call", () 
   const page = read("../index.html");
   const app = read("../app.js");
   const source = read("../model.js");
+  const timeSource = read("../time-model.js");
 
   assert.match(page, /<link rel="stylesheet" href="\.\.\/shared\/lab\.css">/);
   assert.match(page, /<script src="\.\.\/shared\/lab-ui\.js"><\/script>/);
   assert.match(page, /<script src="model\.js"><\/script>/);
+  assert.match(page, /<script src="time-model\.js"><\/script>/);
   assert.match(page, /<script src="app\.js"><\/script>/);
+  assert.ok(
+    page.indexOf('src="model.js"') <
+      page.indexOf('src="time-model.js"') &&
+      page.indexOf('src="time-model.js"') <
+        page.indexOf('src="app.js"'),
+  );
   assert.match(page, /Runs offline/);
   assert.match(page, /No AI required/);
   assert.match(page, /Topology check/);
-  assert.match(page, /No time response/);
+  assert.match(page, /Illustrative time view/);
   assert.doesNotMatch(page, /https?:\/\//);
   assert.doesNotMatch(page, /<script[^>]+src=["']https?:/i);
   assert.doesNotMatch(page, /<link[^>]+href=["']https?:/i);
   assert.doesNotMatch(page, /@import|url\(\s*["']?https?:/i);
   assert.doesNotMatch(page, /openai|anthropic|generativeai|huggingface/i);
 
-  [page, app, source].forEach(function (text) {
+  [page, app, source, timeSource].forEach(function (text) {
     assert.doesNotMatch(
       text,
       /\bfetch\s*\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon/,
@@ -426,22 +434,39 @@ test("the page is offline, stores nothing, and makes no AI or network call", () 
   });
 });
 
-test("the page states the topology limits and the two feedforward warnings", () => {
+test("the page states the topology limits and the feedforward warnings", () => {
   const page = read("../index.html");
 
-  assert.match(page, /static topology check[\s\S]*?not a dynamic simulation/i);
-  assert.match(page, /No time\s+response, controller gain, or controller rule is modeled/i);
-  assert.match(page, /does not claim that a\s+controller action has occurred/i);
-  assert.match(page, /has reached a new\s+steady state/i);
-  assert.match(page, /No time\s+response, controller gain, or controller rule is modeled/i);
-  assert.match(page, /The controller is a block only/i);
+  assert.match(page, /static topology check/i);
+  assert.match(page, /The topology panel models no time/i);
+  assert.match(page, /separate time view below\s+is illustrative/i);
+  assert.match(page, /topology controller is a block only/i);
+  assert.match(page, /no controller gain or controller rule is chosen/i);
   assert.match(page, /door state is not measured/i);
   assert.match(page, /feedforward path has no input and is inactive/i);
   assert.match(page, /door opening is left to feedback/i);
   assert.match(page, /feedforward sign is reversed/i);
   assert.match(page, /adds to the door disturbance instead of opposing it/i);
-  assert.match(page, /No controller gain or controller rule is chosen/i);
   assert.match(page, /Figure 3\.2 preset matches the static example/i);
+});
+
+test("the page adds two accessible time graphs for the configurations", () => {
+  const page = read("../index.html");
+  const app = read("../app.js");
+
+  assert.match(page, /id="time-comparison"[^>]*role="img"/);
+  assert.match(page, /id="time-comparison"[^>]*aria-labelledby="time-comparison-title time-comparison-desc"/);
+  assert.match(page, /id="time-detail"[^>]*role="img"/);
+  assert.match(page, /id="time-detail"[^>]*aria-labelledby="time-detail-title time-detail-desc"/);
+  assert.match(page, /id="time-comparison-caption"/);
+  assert.match(page, /id="time-caption"/);
+  assert.match(app, /<title id="time-comparison-title">/);
+  assert.match(app, /<desc id="time-comparison-desc">/);
+  assert.match(app, /<title id="time-detail-title">/);
+  assert.match(app, /<desc id="time-detail-desc">/);
+  assert.match(app, /renderTimeComparison\(timeResult, comparison\)/);
+  assert.match(app, /renderTimeDetail\(timeResult\)/);
+  assert.match(app, /writeTimeCaptions\(timeResult, comparison\)/);
 });
 
 test("every control, preset, and reset is visibly labelled and present", () => {
@@ -494,6 +519,10 @@ test("the readouts, status checks, and live summary are present", () => {
     "warnings",
     "diagram-caption",
     "live-summary",
+    "time-comparison",
+    "time-comparison-caption",
+    "time-detail",
+    "time-caption",
   ].forEach(function (id) {
     assert.match(page, new RegExp(`id="${id}"`));
   });
@@ -506,7 +535,10 @@ test("the readouts, status checks, and live summary are present", () => {
   assert.match(page, /Active paths/);
   assert.match(page, /What remains for feedback/);
   assert.match(page, /id="live-summary"[^>]*aria-live="polite"/);
-  assert.match(app, /ui\.announce\(liveSummary, result\.message\)/);
+  assert.match(
+    app,
+    /ui\.announce\(liveSummary, result\.message \+ " " \+ timeResult\.message\)/,
+  );
   assert.match(app, /result\.activePaths/);
   assert.match(app, /result\.doorDisturbanceCovered/);
   assert.match(app, /result\.whatRemainsForFeedback/);
@@ -571,5 +603,8 @@ test("the live region is polite and the page has a no-script fallback", () => {
   assert.match(page, /<noscript>/);
   assert.match(page, /id="diagram-caption"/);
   assert.match(page, /id="live-summary"[^>]*aria-live="polite"/);
-  assert.match(app, /ui\.announce\(liveSummary, result\.message\)/);
+  assert.match(
+    app,
+    /ui\.announce\(liveSummary, result\.message \+ " " \+ timeResult\.message\)/,
+  );
 });

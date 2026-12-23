@@ -2,8 +2,13 @@
   "use strict";
 
   const model = window.Figure32Model;
+  const timeModel = window.Figure32TimeModel;
   const ui = window.FigureLabUI;
   const diagram = document.getElementById("diagram");
+  const timeComparison = document.getElementById("time-comparison");
+  const timeDetail = document.getElementById("time-detail");
+  const timeComparisonCaption = document.getElementById("time-comparison-caption");
+  const timeCaption = document.getElementById("time-caption");
   const liveSummary = document.getElementById("live-summary");
 
   const signInputs = Array.from(
@@ -40,6 +45,8 @@
     teal: "#0d7067",
     tealDark: "#08524b",
     tealSoft: "#e2f1ed",
+    blue: "#2c6fa8",
+    blueSoft: "#e3eef8",
     coral: "#b6492e",
     coralDark: "#7c2f1e",
     coralSoft: "#fbe9e2",
@@ -262,7 +269,7 @@
       `Topology only: ${pathText}. The door state is ${
         result.doorMeasured ? "measured" : "not measured"
       }; ${coverageText}. ${result.whatRemainsForFeedback} ` +
-      "No time response or controller gain is modeled.";
+      "The topology panel models no time; the separate time view below is illustrative.";
   }
 
   function renderDiagram(result) {
@@ -334,7 +341,7 @@
             : result.feedforwardSignReversed
               ? "on (reversed sign)"
               : "on (correct sign)"
-      } · Door: ${doorMeasured ? "measured" : "not measured"}. Topology only; no time response.`;
+      } · Door: ${doorMeasured ? "measured" : "not measured"}. Topology check; separate time view below.`;
 
     const description =
       "Static topology block diagram of the greenhouse example. " +
@@ -345,7 +352,7 @@
       feedforwardPart +
       " " +
       result.status +
-      " The controller is a block only; no controller gain or controller rule is chosen. No time response is modeled.";
+      " The controller is a block only in the topology; no controller gain or controller rule is chosen there. The topology panel models no time response; the separate time view is illustrative.";
 
     const parts = [];
 
@@ -616,7 +623,7 @@
       svgText(
         24,
         547,
-        "Topology check only — no time response, no controller gain, and no controller rule are modeled.",
+        "Topology check only — the separate time view below is illustrative; no controller gain or rule is modeled here.",
         { fontSize: 12, fill: COLORS.muted },
       ),
       svgText(
@@ -630,15 +637,412 @@
     diagram.innerHTML = parts.join("");
   }
 
+  const TIME_COLORS = {
+    both: { color: COLORS.teal, width: 2.6, dash: "" },
+    feedbackOnly: { color: COLORS.blue, width: 2.2, dash: "" },
+    feedforwardOnly: { color: COLORS.amber, width: 2.2, dash: "" },
+    reversedSign: { color: COLORS.coral, width: 2.3, dash: "" },
+    doorNotMeasured: { color: COLORS.disabled, width: 2.0, dash: "6 5" },
+  };
+
+  function renderTimeComparison(result, comparison) {
+    const width = 900;
+    const height = 400;
+    const plotLeft = 85;
+    const plotRight = 860;
+    const plotTop = 90;
+    const plotBottom = 290;
+    const yMin = 10;
+    const yMax = 21;
+    const selectedKey = result.comparisonKey;
+
+    function xForTime(time) {
+      return plotLeft + (time / timeModel.DURATION) * (plotRight - plotLeft);
+    }
+
+    function yForTemperature(value) {
+      return plotBottom - ((value - yMin) / (yMax - yMin)) * (plotBottom - plotTop);
+    }
+
+    function comparisonPath(entry) {
+      return entry.result.samples
+        .map(function (sample, index) {
+          return `${index === 0 ? "M" : "L"} ${xForTime(sample.time).toFixed(2)} ${yForTemperature(sample.temperatureC).toFixed(2)}`;
+        })
+        .join(" ");
+    }
+
+    const description =
+      "Temperature comparison for the five topology presets at the same " +
+      "illustrative fixed plant and controller. The door opens at 20 seconds. " +
+      "The selected configuration is highlighted. " +
+      comparison
+        .map(function (entry) {
+          return `${entry.label} finishes at ${entry.result.finalSample.temperatureC.toFixed(2)} degrees Celsius`;
+        })
+        .join("; ") +
+      ". Actual door loss is 600 watts; the feedforward model predicts 500 watts.";
+
+    const parts = [
+      `<title id="time-comparison-title">Temperature by configuration</title>`,
+      `<desc id="time-comparison-desc">${escapeXml(description)}</desc>`,
+      `<rect x="0" y="0" width="${width}" height="${height}" fill="${COLORS.paper}"/>`,
+      svgText(24, 30, "Temperature by configuration", {
+        fontSize: 21,
+        weight: 700,
+        fill: COLORS.tealDark,
+      }),
+      svgText(24, 52, "Fixed illustrative plant. Door opens at 20 s. Actual loss 600 W; feedforward predicts 500 W.", {
+        fontSize: 12.5,
+        fill: COLORS.muted,
+      }),
+      svgText(876, 30, `Current: ${result.label}`, {
+        fontSize: 12.5,
+        weight: 700,
+        anchor: "end",
+        fill: COLORS.ink,
+      }),
+      rectBox(plotLeft, plotTop, plotRight - plotLeft, plotBottom - plotTop, {
+        fill: COLORS.paper,
+        stroke: COLORS.lightLine,
+        strokeWidth: 1.2,
+      }),
+    ];
+
+    for (let tick = 10; tick <= 20; tick += 5) {
+      const y = yForTemperature(tick);
+      parts.push(
+        `<line x1="${plotLeft}" y1="${y.toFixed(2)}" x2="${plotRight}" y2="${y.toFixed(2)}" stroke="${COLORS.lightLine}" stroke-width="1"/>`,
+        svgText(plotLeft - 10, y + 4, tick.toFixed(0), {
+          fontSize: 12,
+          anchor: "end",
+          fill: COLORS.muted,
+        }),
+      );
+    }
+
+    for (let tick = 0; tick <= 120; tick += 20) {
+      const x = xForTime(tick);
+      parts.push(
+        `<line x1="${x.toFixed(2)}" y1="${plotTop}" x2="${x.toFixed(2)}" y2="${plotBottom}" stroke="${COLORS.lightLine}" stroke-width="1"/>`,
+        svgText(x, plotBottom + 20, tick.toFixed(0), {
+          fontSize: 12,
+          anchor: "middle",
+          fill: COLORS.muted,
+        }),
+      );
+    }
+
+    const referenceY = yForTemperature(timeModel.FIXED.referenceC);
+    const eventX = xForTime(timeModel.DOOR_OPEN_TIME);
+    parts.push(
+      `<line x1="${plotLeft}" y1="${referenceY.toFixed(2)}" x2="${plotRight}" y2="${referenceY.toFixed(2)}" stroke="${COLORS.line}" stroke-width="1.2" stroke-dasharray="6 4"/>`,
+      svgText(plotRight - 4, referenceY - 6, "reference 20 °C", {
+        fontSize: 12,
+        anchor: "end",
+        fill: COLORS.muted,
+      }),
+      `<line x1="${eventX.toFixed(2)}" y1="${plotTop}" x2="${eventX.toFixed(2)}" y2="${plotBottom}" stroke="${COLORS.coral}" stroke-width="1.2" stroke-dasharray="4 4"/>`,
+      svgText(eventX + 5, plotTop - 6, "door opens", {
+        fontSize: 11.5,
+        fill: COLORS.coralDark,
+      }),
+    );
+
+    const ordered = comparison.filter(function (entry) {
+      return entry.key !== selectedKey;
+    });
+    if (selectedKey) {
+      const selected = comparison.find(function (entry) {
+        return entry.key === selectedKey;
+      });
+      if (selected) {
+        ordered.push(selected);
+      }
+    }
+
+    ordered.forEach(function (entry) {
+      const style = TIME_COLORS[entry.key] || TIME_COLORS.doorNotMeasured;
+      const selected = entry.key === selectedKey;
+      parts.push(
+        `<path d="${comparisonPath(entry)}" fill="none" stroke="${style.color}" stroke-width="${selected ? 3.4 : style.width}"${style.dash ? ` stroke-dasharray="${style.dash}"` : ""}/>`,
+      );
+    });
+
+    comparison.forEach(function (entry, index) {
+      const style = TIME_COLORS[entry.key] || TIME_COLORS.doorNotMeasured;
+      const selected = entry.key === selectedKey;
+      const x = [80, 230, 380, 530, 680][index];
+      parts.push(
+        `<line x1="${x}" y1="365" x2="${x + 26}" y2="365" stroke="${style.color}" stroke-width="${selected ? 3.4 : style.width}"${style.dash ? ` stroke-dasharray="${style.dash}"` : ""}/>`,
+        svgText(x + 32, 369, entry.label, {
+          fontSize: 12,
+          weight: selected ? 700 : 400,
+          fill: COLORS.ink,
+        }),
+      );
+    });
+
+    parts.push(
+      svgText(width / 2, 342, "Time t (s)", {
+        fontSize: 12.5,
+        anchor: "middle",
+        fill: COLORS.body,
+      }),
+    );
+    timeComparison.innerHTML = parts.join("");
+  }
+
+  function renderTimeDetail(result) {
+    const width = 900;
+    const height = 620;
+    const plotLeft = 160;
+    const plotRight = 876;
+    const laneTops = [90, 178, 266, 354, 442];
+    const laneHeight = 68;
+    const plotBottom = 510;
+    const selectedLabel = result.label;
+
+    function xForTime(time) {
+      return plotLeft + (time / timeModel.DURATION) * (plotRight - plotLeft);
+    }
+
+    const lanes = [
+      {
+        key: "doorMeasuredValue",
+        title: "Door measured",
+        min: 0,
+        max: 1,
+        ticks: [0, 1],
+        digits: 0,
+        color: COLORS.amber,
+        missing: "Not measured; feedforward has no input.",
+        show: result.doorMeasurementEnabled,
+      },
+      {
+        key: "errorC",
+        title: "Error (°C)",
+        min: 0,
+        max: 8,
+        ticks: [0, 4, 8],
+        digits: 0,
+        color: COLORS.coral,
+        missing: "No error formed (feedback is off).",
+        show: result.feedbackActive,
+      },
+      {
+        key: "feedbackW",
+        title: "Feedback W",
+        min: 0,
+        max: 600,
+        ticks: [0, 300, 600],
+        digits: 0,
+        color: COLORS.blue,
+        missing: "No feedback correction.",
+        show: result.feedbackActive,
+      },
+      {
+        key: "feedforwardW",
+        title: "Feedforward W",
+        min: -600,
+        max: 600,
+        ticks: [-500, 0, 500],
+        digits: 0,
+        color: COLORS.amber,
+        missing: result.feedforwardBlocked
+          ? "Inactive: door is not measured."
+          : "Feedforward is off.",
+        show: result.feedforwardActive,
+      },
+      {
+        key: "heaterW",
+        title: "Total heater W",
+        min: 0,
+        max: 1600,
+        ticks: [0, 800, 1600],
+        digits: 0,
+        color: COLORS.teal,
+        missing: null,
+        show: true,
+      },
+    ];
+
+    lanes.forEach(function (lane, index) {
+      lane.top = laneTops[index];
+    });
+
+    function yForLane(lane, value) {
+      return (
+        lane.top +
+        laneHeight -
+        ((value - lane.min) / (lane.max - lane.min)) * laneHeight
+      );
+    }
+
+    function tracePath(lane) {
+      return result.samples
+        .filter(function (sample) {
+          return sample[lane.key] !== null && Number.isFinite(sample[lane.key]);
+        })
+        .map(function (sample, index) {
+          return `${index === 0 ? "M" : "L"} ${xForTime(sample.time).toFixed(2)} ${yForLane(lane, sample[lane.key]).toFixed(2)}`;
+        })
+        .join(" ");
+    }
+
+    const description =
+      `Selected ${selectedLabel}: door measurement, temperature error, ` +
+      "feedback correction, feedforward correction, and total heater power. " +
+      "The door opens at 20 seconds. Actual door loss is 600 watts; the " +
+      "feedforward model predicts 500 watts. The model is fixed and illustrative.";
+
+    const parts = [
+      `<title id="time-detail-title">Selected configuration measurements</title>`,
+      `<desc id="time-detail-desc">${escapeXml(description)}</desc>`,
+      `<rect x="0" y="0" width="${width}" height="${height}" fill="${COLORS.paper}"/>`,
+      svgText(24, 30, "Selected configuration: measurements", {
+        fontSize: 21,
+        weight: 700,
+        fill: COLORS.tealDark,
+      }),
+      svgText(24, 52, `Current selection: ${selectedLabel}. Fixed illustrative plant and proportional controller.`, {
+        fontSize: 12.5,
+        fill: COLORS.muted,
+      }),
+      `<line x1="${xForTime(timeModel.DOOR_OPEN_TIME).toFixed(2)}" y1="${laneTops[0]}" x2="${xForTime(timeModel.DOOR_OPEN_TIME).toFixed(2)}" y2="${plotBottom}" stroke="${COLORS.coral}" stroke-width="1.2" stroke-dasharray="4 4"/>`,
+    ];
+
+    lanes.forEach(function (lane) {
+      parts.push(
+        rectBox(plotLeft, lane.top, plotRight - plotLeft, laneHeight, {
+          fill: COLORS.paper,
+          stroke: COLORS.lightLine,
+          strokeWidth: 1,
+        }),
+        svgText(24, lane.top + 20, lane.title, {
+          fontSize: 12.5,
+          weight: 700,
+          fill: COLORS.tealDark,
+        }),
+      );
+
+      lane.ticks.forEach(function (tick) {
+        const y = yForLane(lane, tick);
+        parts.push(
+          `<line x1="${plotLeft}" y1="${y.toFixed(2)}" x2="${plotRight}" y2="${y.toFixed(2)}" stroke="${COLORS.lightLine}" stroke-width="0.8"/>`,
+          svgText(plotLeft - 8, y + 4, tick.toFixed(lane.digits), {
+            fontSize: 11.5,
+            anchor: "end",
+            fill: COLORS.muted,
+          }),
+        );
+      });
+
+      if (lane.key === "errorC" || lane.key === "feedforwardW") {
+        const zeroY = yForLane(lane, 0);
+        parts.push(
+          `<line x1="${plotLeft}" y1="${zeroY.toFixed(2)}" x2="${plotRight}" y2="${zeroY.toFixed(2)}" stroke="${COLORS.line}" stroke-width="1" stroke-dasharray="5 4"/>`,
+        );
+      }
+    });
+
+    for (let tick = 0; tick <= 120; tick += 20) {
+      const x = xForTime(tick);
+      parts.push(
+        `<line x1="${x.toFixed(2)}" y1="${laneTops[0]}" x2="${x.toFixed(2)}" y2="${plotBottom}" stroke="${COLORS.lightLine}" stroke-width="0.8"/>`,
+        svgText(x, plotBottom + 20, tick.toFixed(0), {
+          fontSize: 11.5,
+          anchor: "middle",
+          fill: COLORS.muted,
+        }),
+      );
+    }
+
+    lanes.forEach(function (lane) {
+      if (!lane.show) {
+        parts.push(
+          svgText(plotLeft + (plotRight - plotLeft) / 2, lane.top + laneHeight / 2 + 4, lane.missing, {
+            fontSize: 12.5,
+            anchor: "middle",
+            fill: COLORS.muted,
+          }),
+        );
+        return;
+      }
+      parts.push(
+        `<path d="${tracePath(lane)}" fill="none" stroke="${lane.color}" stroke-width="2.1"/>`,
+      );
+    });
+
+    parts.push(
+      svgText(plotLeft + (plotRight - plotLeft) / 2, 558, "Time t (s)", {
+        fontSize: 12.5,
+        anchor: "middle",
+        fill: COLORS.body,
+      }),
+      svgText(24, 595, "Fixed illustrative plant and proportional controller; no sensor noise or lag, no actuator saturation, not a controller design.", {
+        fontSize: 11.5,
+        fill: COLORS.muted,
+      }),
+    );
+
+    timeDetail.innerHTML = parts.join("");
+  }
+
+  function writeTimeCaptions(result, comparison) {
+    const endings = comparison
+      .map(function (entry) {
+        return `${entry.label} ${entry.result.finalSample.temperatureC.toFixed(2)} °C`;
+      })
+      .join("; ");
+    const selected = result.comparisonKey
+      ? "highlighted"
+      : "not one of the five compared presets";
+    const selectedNote = result.comparisonKey
+      ? `The current selection (${result.label}) is highlighted.`
+      : `The current selection (${result.label}) is ${selected} in the comparison.`;
+    timeComparisonCaption.textContent =
+      "The comparison uses five topology presets with the same fixed plant and " +
+      "controller. " +
+      `${endings}. ${selectedNote} The door-not-measured line overlaps the ` +
+      "feedback-only temperature because feedforward has no input when the door " +
+      "is not measured. The door opens at 20 s; actual loss is 600 W while the " +
+      "feedforward model predicts 500 W. This is not a controller design.";
+
+    const final = result.finalSample;
+    const errorText = result.feedbackActive
+      ? `${final.errorC.toFixed(2)} °C`
+      : "not formed";
+    const feedbackText = result.feedbackActive
+      ? `${final.feedbackW.toFixed(1)} W`
+      : "not active";
+    const feedforwardText = result.feedforwardActive
+      ? `${final.feedforwardW.toFixed(1)} W`
+      : "not active";
+    timeCaption.textContent =
+      `Selected configuration: ${result.label}. At t = 120 s, temperature is ` +
+      `${final.temperatureC.toFixed(2)} °C, error is ${errorText}, feedback ` +
+      `correction is ${feedbackText}, feedforward correction is ` +
+      `${feedforwardText}, and total heater power is ${final.heaterW.toFixed(1)} W. ` +
+      "The door state measurement, error, corrections, and heater power are " +
+      "shown for the current topology. The time view is a fixed illustrative " +
+      "model, not a controller design.";
+  }
+
   function renderNow() {
     const settings = model.normalizeSettings(readSettings());
     const result = model.analyze(settings);
+    const timeResult = timeModel.simulate(settings);
+    const comparison = timeModel.compare();
 
     writeSettings(settings);
     updateStatus(result);
     writeCaption(result);
     renderDiagram(result);
-    ui.announce(liveSummary, result.message);
+    renderTimeComparison(timeResult, comparison);
+    renderTimeDetail(timeResult);
+    writeTimeCaptions(timeResult, comparison);
+    ui.announce(liveSummary, result.message + " " + timeResult.message);
   }
 
   const scheduleRender = ui.scheduleFrame(renderNow);
