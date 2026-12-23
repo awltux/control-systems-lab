@@ -4,7 +4,7 @@ This repository is the reader-facing companion for *Control Systems: From Beginn
 
 It is not the book manuscript, and its root `AGENTS.md` is written for the reader's AI mentor, not for book authors.
 
-The first practice pilot is **App 12.1 — First-Order Time Constant** for Chapter 12, “First-Order Dynamics.” Chapter 1 also has two linked figure experiments in [`figure-labs/`](figure-labs/).
+The first practice pilot is **App 12.1 — First-Order Time Constant** for Chapter 12, “First-Order Dynamics.” Chapters 1 and 2 also have linked figure experiments in [`figure-labs/`](figure-labs/).
 
 ## Quick start without AI
 
@@ -13,12 +13,14 @@ The first practice pilot is **App 12.1 — First-Order Time Constant** for Chapt
 3. In **Practice**, choose a fixed variant, predict the output at the asked time, and check your answer. The response curve remains hidden until you submit.
 4. For a mentor session, use **Session data** to copy or download a JSON snapshot of the current settings and results.
 
-For Chapter 1, open the two optional experiments directly:
+For Chapters 1 and 2, open the four optional experiments directly:
 
 - [Experiment 1.1 — Schedule versus thermostat](figure-labs/01.1-schedule-vs-thermostat/index.html)
 - [Experiment 1.2 — Open loop versus feedback](figure-labs/01.2-open-vs-feedback/index.html)
+- [Experiment 2.1 — The design cycle and its evidence](figure-labs/02.1-design-cycle/index.html)
+- [Experiment 2.2 — The specification ladder](figure-labs/02.2-specification-ladder/index.html)
 
-Both pages let you pin the live image to the top of the viewport while adjusting the controls. They need no AI, server, or network connection and are not scored practice items.
+All four pages let you pin the live image to the top of the viewport while adjusting the controls. They need no AI, server, or network connection and are not scored practice items.
 
 ## Using the AI mentor
 
@@ -63,7 +65,7 @@ Run them from the repository root. The clean mentor profile defaults to loopback
 - [`AGENTS.md`](AGENTS.md) — reader-facing mentor instructions for DSH.
 - [`start-mentor.ps1`](start-mentor.ps1) — Windows launcher for a read-only mentor session.
 - [`mentor-readonly.patch.yml`](mentor-readonly.patch.yml) — the read-only permission overlay.
-- [`figure-labs/`](figure-labs/) — optional offline experiments linked from Chapter 1 figures; shared styles, models, specs, and tests.
+- [`figure-labs/`](figure-labs/) — optional offline experiments linked from Chapter 1 and Chapter 2 figures; shared styles, models, specs, and tests.
 - [`apps/12.1-first-order-time-constant/`](apps/12.1-first-order-time-constant/) — pilot app, reference model, variants, tests, specification, mentor pack, and book prompts.
 - [`exports/example-session.json`](exports/example-session.json) — example of the data the app exports for a mentor.
 - [`package.json`](package.json) — test command only; the browser app has no package dependencies.
@@ -84,14 +86,14 @@ Node.js 20 or newer is recommended. No package installation is needed.
 npm test
 ```
 
-The suite verifies the closed-form model, the 63.2% point, the 95% time, scaling, prediction tolerance, the frozen variants, the absence of network or AI dependencies in the browser app, the Chapter 1 figure models and pinned-image structure, and the read-only mentor overlay.
+The suite verifies the closed-form model, the 63.2% point, the 95% time, scaling, prediction tolerance, the frozen variants, the absence of network or AI dependencies in the browser app, the Chapter 1 and Chapter 2 figure models, and the pinned-image and read-only mentor structure.
 
 ## Boundaries of this pilot
 
 - The app models a **linear first-order step response with zero initial output**. It does not include noise, delay, saturation, nonlinearity, or a second time scale.
 - It is a teaching model, not a design for a real plant.
 - The practice variants are frozen publication artifacts. The app does not generate official variants at runtime.
-- The Chapter 1 figure labs are exploratory models of the illustrative figures, not measured greenhouse data and not scored practice items. Their assumptions are documented in each lab's `spec.md`.
+- The figure labs are exploratory models of the illustrative figures, not measured greenhouse data and not scored practice items. The Chapter 2 labs model the design process and requirements rather than a plant. Their assumptions are documented in each lab's `spec.md`.
 - The pilot is a technical and pedagogical starting point. The book's full chapter, answers, and additional practice material remain to be written.
 
 ## Rights

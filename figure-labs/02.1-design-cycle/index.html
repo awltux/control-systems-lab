@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta
+      name="description"
+      content="An offline interactive checklist for Figure 2.1: inspect the five-stage design cycle, turn evidence on or off, and see whether a complete review packet exists."
+    >
+    <title>Experiment 2.1 — The design cycle and its evidence</title>
+    <link rel="stylesheet" href="../shared/lab.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to the experiment</a>
+
+    <div class="lab-shell">
+      <header class="lab-hero">
+        <p class="eyebrow">Chapter 2 · Figure 2.1 experiment</p>
+        <h1>The design cycle and its evidence</h1>
+        <p class="lede">
+          Inspect the five stages Frame, Model, Design, Test, and Learn, and
+          turn each stage’s evidence on or off. Overview summarizes the whole
+          cycle; a selected stage shows its missing evidence and whether a
+          complete review packet exists. This is a process/checklist concept
+          model, not a greenhouse simulation. It does not choose a controller
+          or a gain. Use “Pin image to top” to keep the live cycle in view while
+          you adjust the evidence.
+        </p>
+        <div class="badge-row" aria-label="Experiment properties">
+          <span class="badge">Runs offline</span>
+          <span class="badge">No AI required</span>
+          <span class="badge">Process checklist</span>
+        </div>
+      </header>
+
+      <main id="main" class="lab-main">
+        <noscript>
+          <p class="noscript">
+            This experiment needs JavaScript. It makes no network requests and
+            stores no data. The static figure in the book still works without it.
+          </p>
+        </noscript>
+
+        <div class="experiment-layout">
+          <section class="panel pin-target" aria-labelledby="diagram-heading">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">Live process view</p>
+                <h2 id="diagram-heading">The cycle and its evidence</h2>
+              </div>
+              <button id="pin-image" class="pin-button" type="button" aria-pressed="false">Pin image to top</button>
+            </div>
+            <svg
+              id="diagram"
+              class="diagram"
+              viewBox="0 0 960 440"
+              role="img"
+              aria-labelledby="diagram-title diagram-desc"
+            ></svg>
+            <p id="diagram-caption" class="diagram-caption"></p>
+            <p id="live-summary" class="visually-hidden" aria-live="polite"></p>
+          </section>
+
+          <aside class="panel controls-panel" aria-labelledby="controls-heading">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">Review packet</p>
+                <h2 id="controls-heading">Change the evidence</h2>
+              </div>
+            </div>
+
+            <p class="small">
+              The checklist records evidence for the design cycle. It is not a
+              plant model, and it never asks you to select a controller or a
+              gain.
+            </p>
+
+            <div class="field">
+              <span id="stage-label" class="field-label">Stage to review</span>
+              <div
+                class="segmented"
+                role="radiogroup"
+                aria-labelledby="stage-label"
+                aria-describedby="stage-help"
+              >
+                <label>
+                  <input type="radio" name="stage" value="overview" checked>
+                  <span>Overview</span>
+                </label>
+                <label>
+                  <input type="radio" name="stage" value="frame">
+                  <span>Frame</span>
+                </label>
+                <label>
+                  <input type="radio" name="stage" value="model">
+                  <span>Model</span>
+                </label>
+                <label>
+                  <input type="radio" name="stage" value="design">
+                  <span>Design</span>
+                </label>
+                <label>
+                  <input type="radio" name="stage" value="test">
+                  <span>Test</span>
+                </label>
+                <label>
+                  <input type="radio" name="stage" value="learn">
+                  <span>Learn</span>
+                </label>
+              </div>
+              <p id="stage-help" class="field-help">
+                Overview summarizes all five stages. Select a stage to turn its
+                evidence checks on or off.
+              </p>
+            </div>
+
+            <p id="evidence-overview-note" class="field-help">
+              Choose Frame, Model, Design, Test, or Learn to edit that stage’s
+              evidence. Overview shows the summary for all five stages.
+            </p>
+
+            <div
+              class="field"
+              data-evidence-group="frame"
+              role="group"
+              aria-labelledby="evidence-frame-label"
+              hidden
+            >
+              <p class="field-label" id="evidence-frame-label">Frame evidence</p>
+              <label class="check-row" for="ev-frame-goal">
+                <input id="ev-frame-goal" type="checkbox" data-stage="frame" data-evidence="goal" checked>
+                <span>
+                  Goal
+                  <small>State the outcome the loop should achieve.</small>
+                </span>
+              </label>
+              <label class="check-row" for="ev-frame-success">
+                <input id="ev-frame-success" type="checkbox" data-stage="frame" data-evidence="success" checked>
+                <span>
+                  Measurable success
+                  <small>Measure what success looks like, including a number and a time window.</small>
+                </span>
+              </label>
+              <label class="check-row" for="ev-frame-constraints">
+                <input id="ev-frame-constraints" type="checkbox" data-stage="frame" data-evidence="constraints" checked>
+                <span>
+                  Constraints
+                  <small>State the limits, such as budget, safety, and maintenance.</small>
+                </span>
+              </label>
+              <label class="check-row" for="ev-frame-assumptions">
+                <input id="ev-frame-assumptions" type="checkbox" data-stage="frame" data-evidence="assumptions" checked>
+                <span>
+                  Assumptions
+                  <small>State what the Frame treats as true but has not established.</small>
+                </span>
+              </label>
+            </div>
+
+            <div
+              class="field"
+              data-evidence-group="model"
+              role="group"
+              aria-labelledby="evidence-model-label"
+              hidden
+            >
+              <p class="field-label" id="evidence-model-label">Model evidence</p>
+              <label class="check-row" for="ev-model-purpose">
+                <input id="ev-model-purpose" type="checkbox" data-stage="model" data-evidence="purpose" checked>
+                <span>
+                  Purpose
+                  <small>Say what question the model must answer.</small>
+                </span>
+              </label>
+              <label class="check-row" for="ev-model-assumptions">
+                <input id="ev-model-assumptions" type="checkbox" data-stage="model" data-evidence="assumptions" checked>
+                <span>
+                  Assumptions
+                  <small>List the assumptions that could invalidate the model.</small>
+                </span>
+              </label>
+              <label class="check-row" for="ev-model-validation">
+                <input id="ev-model-validation" type="checkbox" data-stage="model" data-evidence="validation" checked>
+                <span>
+                  Validation
+                  <small>Check the model against evidence before relying on it.</small>
+                </span>
+              </label>
+            </div>
+
+            <div
+              class="field"
+              data-evidence-group="design"
+              role="group"
+              aria-labelledby="evidence-design-label"
+              hidden
+            >
+              <p class="field-label" id="evidence-design-label">Design evidence</p>
+              <label class="check-row" for="ev-design-architectures">
+                <input id="ev-design-architectures" type="checkbox" data-stage="design" data-evidence="architectures" checked>
+                <span>
+                  Candidate architectures
+                  <small>Compare more than one candidate structure.</small>
+                </span>
+              </label>
+              <label class="check-row" for="ev-design-tradeoffs">
+                <input id="ev-design-tradeoffs" type="checkbox" data-stage="design" data-evidence="tradeoffs" checked>
+                <span>
+                  Trade-offs
+                  <small>Record what each option gains and gives up.</small>
+                </span>
+              </label>
+              <label class="check-row" for="ev-design-rationale">
+                <input id="ev-design-rationale" type="checkbox" data-stage="design" data-evidence="rationale" checked>
+                <span>
+                  Decision rationale
+                  <small>Record why the preferred candidate and its trade-offs were chosen.</small>
+                </span>
+              </label>
+            </div>
+
+            <div
+              class="field"
+              data-evidence-group="test"
+              role="group"
+              aria-labelledby="evidence-test-label"
+              hidden
+            >
+              <p class="field-label" id="evidence-test-label">Test evidence</p>
+              <label class="check-row" for="ev-test-protocol">
+                <input id="ev-test-protocol" type="checkbox" data-stage="test" data-evidence="protocol" checked>
+                <span>
+                  Protocol
+                  <small>State the inputs and conditions before testing.</small>
+                </span>
+              </label>
+              <label class="check-row" for="ev-test-records">
+                <input id="ev-test-records" type="checkbox" data-stage="test" data-evidence="records" checked>
+                <span>
+                  Records
+                  <small>Keep the results, including failures, so they can be reviewed.</small>
+                </span>
+              </label>
+              <label class="check-row" for="ev-test-acceptance">
+                <input id="ev-test-acceptance" type="checkbox" data-stage="test" data-evidence="acceptance" checked>
+                <span>
+                  Acceptance rule
+                  <small>State in advance how the test evidence will be judged, and record the acceptance decision.</small>
+                </span>
+              </label>
+            </div>
+
+            <div
+              class="field"
+              data-evidence-group="learn"
+              role="group"
+              aria-labelledby="evidence-learn-label"
+              hidden
+            >
+              <p class="field-label" id="evidence-learn-label">Learn evidence</p>
+              <label class="check-row" for="ev-learn-comparison">
+                <input id="ev-learn-comparison" type="checkbox" data-stage="learn" data-evidence="comparison" checked>
+                <span>
+                  Comparison
+                  <small>Compare the test evidence with the goal and constraints.</small>
+                </span>
+              </label>
+              <label class="check-row" for="ev-learn-decision">
+                <input id="ev-learn-decision" type="checkbox" data-stage="learn" data-evidence="decision">
+                <span>
+                  Decision
+                  <small>Record whether to continue, revise, or return to an earlier stage.</small>
+                </span>
+              </label>
+              <label class="check-row" for="ev-learn-next-test">
+                <input id="ev-learn-next-test" type="checkbox" data-stage="learn" data-evidence="nextTest" checked>
+                <span>
+                  Next test
+                  <small>Record the next test or action, and what would change the decision.</small>
+                </span>
+              </label>
+            </div>
+
+            <div class="preset-grid" aria-label="Presets">
+              <button class="button preset-button" type="button" data-preset="figure">
+                <strong>Figure 2.1</strong>
+                <small>The five-stage cycle with evidence through Test; the Learn decision is still open.</small>
+              </button>
+              <button class="button preset-button" type="button" data-preset="frameGap">
+                <strong>Frame gap</strong>
+                <small>The Frame is missing its constraints.</small>
+              </button>
+              <button class="button preset-button" type="button" data-preset="modelUnvalidated">
+                <strong>Model unvalidated</strong>
+                <small>The Model has no validation evidence.</small>
+              </button>
+              <button class="button preset-button" type="button" data-preset="failedTest">
+                <strong>Failed test</strong>
+                <small>Test records and the Learn comparison and decision are missing; the work returns.</small>
+              </button>
+              <button class="button preset-button" type="button" data-preset="reviewReady">
+                <strong>Review ready</strong>
+                <small>Every stage has its evidence; a complete review packet exists.</small>
+              </button>
+            </div>
+
+            <div class="button-row">
+              <button id="reset" class="button button-primary" type="button">
+                Reset to Figure 2.1
+              </button>
+            </div>
+          </aside>
+        </div>
+
+        <div class="results-grid">
+          <section class="panel" aria-labelledby="review-heading">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">Check the packet</p>
+                <h2 id="review-heading">Review readiness</h2>
+              </div>
+            </div>
+
+            <div class="status-box">
+              <span
+                id="stage-status"
+                class="status-badge"
+                data-state="overview"
+              >Overview</span>
+              <ul id="stage-evidence" class="checklist"></ul>
+              <p id="missing-evidence" class="note">Evidence status appears here.</p>
+              <p
+                id="packet-status"
+                class="check-value"
+                data-value="no"
+              >Complete review packet: —</p>
+              <p id="message" class="small"></p>
+            </div>
+            <p class="small">
+              The Figure preset leaves the final Learn decision open; Review
+              ready shows a complete packet.
+            </p>
+          </section>
+
+          <section class="panel" aria-labelledby="notice-heading">
+            <h2 id="notice-heading">What to notice</h2>
+            <ul>
+              <li>Each stage has its own evidence; a later stage does not repair a missing earlier one.</li>
+              <li>A failed test is a return point, not the end of the process.</li>
+              <li>Overview summarizes all five stages and lists the missing evidence.</li>
+              <li>A complete review packet means every stage has its evidence; it does not choose a controller or a gain.</li>
+            </ul>
+          </section>
+        </div>
+
+        <details class="details">
+          <summary>How this concept model works</summary>
+          <p>
+            This is a process/checklist model for the design cycle, not a
+            greenhouse simulation. It records whether each stage’s evidence is
+            present. It does not model a plant, a controller, or a gain.
+          </p>
+          <p>
+            Frame, Model, Design, Test, and Learn each carry three evidence
+            items. A stage is ready when all of its evidence is present. A
+            complete review packet exists only when every stage is ready. The
+            dashed return paths show that a failed test sends the work back to
+            Design or Model, and that learning can reopen the Frame.
+          </p>
+          <p class="small">
+            The Figure 2.1 preset uses the five-stage cycle and all evidence
+            categories shown in the static figure, including Decision
+            rationale, Acceptance rule, and Next test. The static figure lists
+            the evidence without marking it present or missing, so the preset
+            is a starting snapshot that leaves the final Learn decision open;
+            Review ready completes it. The live diagram adds a Test return path
+            alongside the static figure’s Learn-to-Frame return arrow, matching
+            the chapter’s statement that a failed test can send work back to
+            Frame, Model, or Design.
+          </p>
+        </details>
+
+        <p class="note quiet">
+          Iteration is part of the method. Test evidence can return the work to
+          an earlier stage, and Learn can reopen the Frame. The cycle is not a
+          rigid waterfall.
+        </p>
+      </main>
+
+      <footer class="lab-footer">
+        <p>
+          Chapter 2 · Figure 2.1 experiment · offline, deterministic, no AI.
+          The static figure and the chapter’s text remain the main route.
+        </p>
+      </footer>
+    </div>
+
+    <script src="../shared/lab-ui.js"></script>
+    <script src="model.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

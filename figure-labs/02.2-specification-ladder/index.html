@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta
+      name="description"
+      content="An offline interactive checklist for Figure 2.2: build a requirement ladder from need to testable requirement and check whether the brief is review-ready."
+    >
+    <title>Experiment 2.2 — From need to testable requirement</title>
+    <link rel="stylesheet" href="../shared/lab.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to the experiment</a>
+
+    <div class="lab-shell">
+      <header class="lab-hero">
+        <p class="eyebrow">Chapter 2 · Figure 2.2 experiment</p>
+        <h1>From need to testable requirement</h1>
+        <p class="lede">
+          Build the ladder from a need to a measurable requirement, a test
+          specification, and a candidate solution. Change the requirement
+          quality, acceptance evidence, test coverage, constraints, and solution
+          timing. The Figure 2.2 preset matches the static example: all four
+          test conditions and all three constraints, with the solution unchosen.
+          This is a process/checklist concept model, not a greenhouse
+          simulation. It does not require choosing a controller or a gain. Use
+          “Pin image to top” to keep the ladder in view while you adjust the
+          controls.
+        </p>
+        <div class="badge-row" aria-label="Experiment properties">
+          <span class="badge">Runs offline</span>
+          <span class="badge">No AI required</span>
+          <span class="badge">Process checklist</span>
+        </div>
+      </header>
+
+      <main id="main" class="lab-main">
+        <noscript>
+          <p class="noscript">
+            This experiment needs JavaScript. It makes no network requests and
+            stores no data. The static figure in the book still works without it.
+          </p>
+        </noscript>
+
+        <div class="experiment-layout">
+          <section class="panel pin-target" aria-labelledby="diagram-heading">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">Live specification view</p>
+                <h2 id="diagram-heading">The requirement ladder</h2>
+              </div>
+              <button id="pin-image" class="pin-button" type="button" aria-pressed="false">Pin image to top</button>
+            </div>
+            <svg
+              id="diagram"
+              class="diagram"
+              viewBox="0 0 900 610"
+              role="img"
+              aria-labelledby="diagram-title diagram-desc"
+            ></svg>
+            <p id="diagram-caption" class="diagram-caption"></p>
+            <p id="live-summary" class="visually-hidden" aria-live="polite"></p>
+          </section>
+
+          <aside class="panel controls-panel" aria-labelledby="controls-heading">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">Specification</p>
+                <h2 id="controls-heading">Change the ladder</h2>
+              </div>
+            </div>
+
+            <p class="small">
+              The checklist tests the requirement and the test plan. It is not a
+              plant simulation, and it never requires choosing a controller or a
+              gain.
+            </p>
+
+            <div class="field">
+              <span id="requirement-quality-label" class="field-label">Requirement quality</span>
+              <div
+                class="segmented two-up"
+                role="radiogroup"
+                aria-labelledby="requirement-quality-label"
+                aria-describedby="requirement-quality-help"
+              >
+                <label>
+                  <input type="radio" name="requirement-quality" value="vague">
+                  <span>Vague</span>
+                </label>
+                <label>
+                  <input type="radio" name="requirement-quality" value="measurable" checked>
+                  <span>Measurable</span>
+                </label>
+              </div>
+              <p id="requirement-quality-help" class="field-help">
+                Vague is a wish. Measurable states a quantity, a target, and a
+                condition.
+              </p>
+            </div>
+
+            <div class="field">
+              <span id="acceptance-evidence-label" class="field-label">Acceptance evidence</span>
+              <div
+                class="segmented two-up"
+                role="radiogroup"
+                aria-labelledby="acceptance-evidence-label"
+                aria-describedby="acceptance-evidence-help"
+              >
+                <label>
+                  <input type="radio" name="acceptance-evidence" value="qualitative">
+                  <span>Qualitative</span>
+                </label>
+                <label>
+                  <input type="radio" name="acceptance-evidence" value="quantitative" checked>
+                  <span>Quantitative</span>
+                </label>
+              </div>
+              <p id="acceptance-evidence-help" class="field-help">
+                Qualitative is a judgement. Quantitative is a measurement with
+                units and tolerances.
+              </p>
+            </div>
+
+            <div
+              class="field"
+              role="group"
+              aria-labelledby="test-coverage-label"
+            >
+              <p class="field-label" id="test-coverage-label">Test-condition coverage</p>
+              <label class="check-row" for="test-normal">
+                <input id="test-normal" type="checkbox" data-test-condition="normal" checked>
+                <span>
+                  Normal operation
+                  <small>The expected operating point.</small>
+                </span>
+              </label>
+              <label class="check-row" for="test-disturbance">
+                <input id="test-disturbance" type="checkbox" data-test-condition="disturbance" checked>
+                <span>
+                  Disturbance or door opening
+                  <small>A door opening, wind, or another external load.</small>
+                </span>
+              </label>
+              <label class="check-row" for="test-cold-start">
+                <input id="test-cold-start" type="checkbox" data-test-condition="coldStart">
+                <span>
+                  Cold start
+                  <small>Starting from a cold or initial condition.</small>
+                </span>
+              </label>
+              <label class="check-row" for="test-sensor-fault">
+                <input id="test-sensor-fault" type="checkbox" data-test-condition="sensorFault">
+                <span>
+                  Sensor fault
+                  <small>A failed or biased measurement.</small>
+                </span>
+              </label>
+              <p class="field-help">
+                All four conditions are required for the review-ready brief.
+              </p>
+            </div>
+
+            <div
+              class="field"
+              role="group"
+              aria-labelledby="constraints-label"
+            >
+              <p class="field-label" id="constraints-label">Constraints recorded</p>
+              <label class="check-row" for="constraint-budget">
+                <input id="constraint-budget" type="checkbox" data-constraint="budget" checked>
+                <span>
+                  Budget
+                  <small>The money or resource ceiling.</small>
+                </span>
+              </label>
+              <label class="check-row" for="constraint-safety">
+                <input id="constraint-safety" type="checkbox" data-constraint="safety" checked>
+                <span>
+                  Safety
+                  <small>Limits that must not be crossed.</small>
+                </span>
+              </label>
+              <label class="check-row" for="constraint-maintenance">
+                <input id="constraint-maintenance" type="checkbox" data-constraint="maintenance">
+                <span>
+                  Maintenance
+                  <small>What the owner can keep running.</small>
+                </span>
+              </label>
+              <p class="field-help">
+                All three constraints are required for the review-ready brief.
+              </p>
+            </div>
+
+            <div class="field">
+              <span id="solution-timing-label" class="field-label">Solution timing</span>
+              <div
+                class="segmented two-up"
+                role="radiogroup"
+                aria-labelledby="solution-timing-label"
+                aria-describedby="solution-timing-help"
+              >
+                <label>
+                  <input type="radio" name="solution-timing" value="not-chosen" checked>
+                  <span>Not chosen yet</span>
+                </label>
+                <label>
+                  <input type="radio" name="solution-timing" value="proposed">
+                  <span>A proposed solution</span>
+                </label>
+              </div>
+              <p id="solution-timing-help" class="field-help">
+                A proposal is a candidate, not a selection. The lab never
+                requires choosing a controller or a gain.
+              </p>
+            </div>
+
+            <div class="preset-grid" aria-label="Presets">
+              <button class="button preset-button" type="button" data-preset="figure">
+                <strong>Figure 2.2</strong>
+                <small>All four test conditions and all three constraints, with the candidate solution not chosen.</small>
+              </button>
+              <button class="button preset-button" type="button" data-preset="vagueNeed">
+                <strong>Vague need</strong>
+                <small>A vague need with qualitative evidence and partial coverage and constraints.</small>
+              </button>
+              <button class="button preset-button" type="button" data-preset="controllerFirst">
+                <strong>Controller first</strong>
+                <small>A solution proposed too soon. This is the anti-pattern, not a required step.</small>
+              </button>
+              <button class="button preset-button" type="button" data-preset="reviewReady">
+                <strong>Review-ready brief</strong>
+                <small>The complete ladder with a proposed candidate solution. It is a candidate, not a required controller or gain.</small>
+              </button>
+            </div>
+
+            <div class="button-row">
+              <button id="reset" class="button button-primary" type="button">
+                Reset to Figure 2.2
+              </button>
+            </div>
+          </aside>
+        </div>
+
+        <div class="results-grid">
+          <section class="panel" aria-labelledby="ladder-check-heading">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">Check the ladder</p>
+                <h2 id="ladder-check-heading">Requirement and evidence checks</h2>
+              </div>
+            </div>
+
+            <div class="status-box">
+              <span
+                id="review-status"
+                class="status-badge"
+                data-state="not-ready"
+              >Not review-ready</span>
+              <ul class="checklist">
+                <li>
+                  <span>Requirement is measurable</span>
+                  <span id="check-requirement" class="check-value" data-value="no">—</span>
+                </li>
+                <li>
+                  <span>Acceptance evidence is testable</span>
+                  <span id="check-evidence" class="check-value" data-value="no">—</span>
+                </li>
+                <li>
+                  <span>Test coverage is complete</span>
+                  <span id="check-coverage" class="check-value" data-value="no">—</span>
+                </li>
+                <li>
+                  <span>Constraints are recorded</span>
+                  <span id="check-constraints" class="check-value" data-value="no">—</span>
+                </li>
+                <li>
+                  <span>Solution timing</span>
+                  <span id="check-solution" class="check-value" data-value="yes">—</span>
+                </li>
+              </ul>
+              <p id="missing-items" class="note">Missing items appear here.</p>
+              <p id="message" class="small"></p>
+            </div>
+            <p class="small">
+              The Figure 2.2 preset matches the static figure: all four test
+              conditions and all three constraints, with the candidate solution
+              not chosen.
+            </p>
+          </section>
+
+          <section class="panel" aria-labelledby="notice-heading">
+            <h2 id="notice-heading">What to notice</h2>
+            <ul>
+              <li>A vague need is not a measurable requirement.</li>
+              <li>Qualitative evidence cannot be tested against a numeric target.</li>
+              <li>A missing test condition or constraint is still a gap when the requirement is measurable.</li>
+              <li>A solution proposed before the ladder is ready is premature. The Review-ready brief preset can show a mature proposed candidate, but it is not a required controller or gain.</li>
+            </ul>
+          </section>
+        </div>
+
+        <details class="details">
+          <summary>How this checklist works</summary>
+          <p>
+            This is a process/checklist model for the requirement ladder, not a
+            greenhouse simulation. It does not model a plant, a controller, or a
+            gain.
+          </p>
+          <p>
+            The ladder runs from a need to a measurable requirement, a test
+            specification, and a candidate solution. A vague requirement fails
+            the first check; qualitative evidence is not testable; the four test
+            conditions and three constraints are required for the review-ready
+            brief.
+          </p>
+          <p>
+            Solution timing is separate from the requirement. “Not chosen yet”
+            keeps the brief open. A proposed solution is checked for prematurity:
+            it is premature while the requirement, evidence, coverage, or
+            constraints are incomplete. A proposal can be compared once the
+            ladder is ready, but the lab never treats proposing or selecting a
+            controller or gain as a required outcome.
+          </p>
+          <p class="small">
+            The Chapter 2 manuscript and static Figure 2.2
+            (requirement-ladder.svg) now exist. The static example shows a
+            measurable requirement, all four test conditions (normal, door-open,
+            cold-start, stuck-sensor), a side note that constraints and
+            assumptions apply at every rung, and a candidate solution marked not
+            chosen. The Figure 2.2 preset matches that example: all four test
+            conditions and all three constraints, with the candidate solution
+            not chosen. The lab calls the disturbance “Disturbance or door
+            opening” and the fourth condition “Sensor fault”; it abstracts the
+            static figure’s numeric test detail into the acceptance-evidence
+            choice. It records the three constraints but does not add a separate
+            assumptions checklist. The Review-ready brief preset keeps the
+            complete ladder and proposes a candidate solution; the candidate
+            remains a proposal, not a required controller or gain. Both presets
+            are review-ready; only the solution timing differs.
+          </p>
+        </details>
+
+        <p class="note quiet">
+          A proposed solution is not a selection. The Figure 2.2 preset stays
+          review-ready with the solution unchosen, and the Review-ready brief
+          preset shows a mature proposed candidate. Neither asks for a required
+          controller or gain.
+        </p>
+      </main>
+
+      <footer class="lab-footer">
+        <p>
+          Chapter 2 · Figure 2.2 experiment · offline, deterministic, no AI.
+          The static figure and the chapter’s text remain the main route.
+        </p>
+      </footer>
+    </div>
+
+    <script src="../shared/lab-ui.js"></script>
+    <script src="model.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
