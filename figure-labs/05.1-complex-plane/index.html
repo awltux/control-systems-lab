@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta
+      name="description"
+      content="An offline interactive complex-plane experiment for Figure 5.1: set the real and imaginary parts of z, inspect magnitude and phase, and see the 90-degree rotation jz."
+    >
+    <title>Experiment 5.1 — Complex numbers as magnitude and phase</title>
+    <link rel="stylesheet" href="../shared/lab.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to the experiment</a>
+
+    <div class="lab-shell">
+      <header class="lab-hero">
+        <p class="eyebrow">Chapter 5 · Figure 5.1 experiment</p>
+        <h1>Complex numbers as magnitude and phase</h1>
+        <p class="lede">
+          A complex number z = a + jb is a point in a plane. Its distance from the
+          origin is the magnitude and its angle is the phase. Set the real and
+          imaginary parts and watch the vector and its rotation by j. The page
+          reports the polar form, quadrant, and jz. This is a complex-number
+          illustration, not a frequency-response or controller model.
+        </p>
+        <div class="badge-row" aria-label="Experiment properties">
+          <span class="badge">Runs offline</span>
+          <span class="badge">No AI required</span>
+          <span class="badge">Complex-plane view</span>
+        </div>
+      </header>
+
+      <main id="main" class="lab-main">
+        <noscript>
+          <p class="noscript">
+            This experiment needs JavaScript. It makes no network requests and
+            stores no data. The static Figure 5.1 in the book still works
+            without it.
+          </p>
+        </noscript>
+
+        <div class="experiment-layout">
+          <section class="panel pin-target" aria-labelledby="diagram-heading">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">Complex plane</p>
+                <h2 id="diagram-heading">The vector and its rotation</h2>
+              </div>
+              <button id="pin-image" class="pin-button" type="button" aria-pressed="false">Pin image to top</button>
+            </div>
+            <svg
+              id="diagram"
+              class="diagram"
+              viewBox="0 0 900 600"
+              font-family="Segoe UI, Arial, sans-serif"
+              role="img"
+              aria-labelledby="diagram-title diagram-desc"
+            ></svg>
+            <p id="diagram-caption" class="diagram-caption"></p>
+            <p id="live-summary" class="visually-hidden" aria-live="polite"></p>
+          </section>
+
+          <aside class="panel controls-panel" aria-labelledby="controls-heading">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">Complex plane</p>
+                <h2 id="controls-heading">Change z</h2>
+              </div>
+            </div>
+
+            <p class="small">
+              The real axis is horizontal and the imaginary axis is vertical.
+              Multiplying by j rotates the vector without changing magnitude.
+            </p>
+
+            <div class="field-row">
+              <div class="field">
+                <div class="field-label">
+                  <label for="real">Real part a</label>
+                  <output id="real-value" for="real">3.0</output>
+                </div>
+                <input
+                  id="real"
+                  type="range"
+                  min="-5"
+                  max="5"
+                  step="0.1"
+                  value="3"
+                  aria-describedby="real-help"
+                >
+                <p id="real-help" class="field-help">Horizontal component of z.</p>
+              </div>
+
+              <div class="field">
+                <div class="field-label">
+                  <label for="imag">Imaginary part b</label>
+                  <output id="imag-value" for="imag">2.0</output>
+                </div>
+                <input
+                  id="imag"
+                  type="range"
+                  min="-5"
+                  max="5"
+                  step="0.1"
+                  value="2"
+                  aria-describedby="imag-help"
+                >
+                <p id="imag-help" class="field-help">Vertical component of z.</p>
+              </div>
+            </div>
+
+            <div class="preset-grid" aria-label="Presets">
+              <button class="button preset-button" type="button" data-preset="figure">
+                <strong>Figure 5.1</strong>
+                <small>z = 3 + 2j.</small>
+              </button>
+              <button class="button preset-button" type="button" data-preset="onePlusJ">
+                <strong>1 + j</strong>
+                <small>Magnitude √2 and phase 45°.</small>
+              </button>
+              <button class="button preset-button" type="button" data-preset="negative">
+                <strong>-2 + j</strong>
+                <small>Quadrant II.</small>
+              </button>
+              <button class="button preset-button" type="button" data-preset="oneMinusJ">
+                <strong>1 - j</strong>
+                <small>Quadrant IV.</small>
+              </button>
+              <button class="button preset-button" type="button" data-preset="pureImag">
+                <strong>2j</strong>
+                <small>Phase 90°.</small>
+              </button>
+            </div>
+
+            <div class="button-row">
+              <button id="reset" class="button button-primary" type="button">
+                Reset to Figure 5.1
+              </button>
+            </div>
+          </aside>
+        </div>
+
+        <div class="results-grid">
+          <section class="panel" aria-labelledby="readout-heading">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">What the point records</p>
+                <h2 id="readout-heading">Rectangular and polar forms</h2>
+              </div>
+            </div>
+            <table class="readout-table">
+              <thead>
+                <tr>
+                  <th scope="col">Quantity</th>
+                  <th scope="col">Value</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Rectangular z</th>
+                  <td class="value" id="rectangular-value">—</td>
+                </tr>
+                <tr>
+                  <th scope="row">Magnitude |z|</th>
+                  <td class="value" id="magnitude-value">—</td>
+                </tr>
+                <tr>
+                  <th scope="row">Phase</th>
+                  <td class="value" id="phase-value">—</td>
+                </tr>
+                <tr>
+                  <th scope="row">Quadrant</th>
+                  <td class="value" id="quadrant-value">—</td>
+                </tr>
+                <tr>
+                  <th scope="row">Polar form</th>
+                  <td class="value" id="polar-value">—</td>
+                </tr>
+                <tr>
+                  <th scope="row">jz</th>
+                  <td class="value" id="jz-value">—</td>
+                </tr>
+              </tbody>
+            </table>
+            <p id="readout-note" class="small">
+              The origin has no direction, so its phase is undefined. The phase is
+              reported in the range −180° to 180°.
+            </p>
+          </section>
+
+          <section class="panel" aria-labelledby="notice-heading">
+            <h2 id="notice-heading">What to notice</h2>
+            <ul>
+              <li>Magnitude is the distance from the origin; phase is the angle from the positive real axis.</li>
+              <li>Multiplying by j swaps the components and rotates the vector by 90°.</li>
+              <li>A point on an axis has a 0°, 90°, 180°, or −90° phase; the origin has no phase.</li>
+              <li>The rectangular and polar forms describe the same point.</li>
+              <li>The equation for a complex number here is a representation, not a time response.</li>
+            </ul>
+          </section>
+        </div>
+
+        <details class="details">
+          <summary>How this view works</summary>
+          <p>
+            For z = a + jb, the magnitude is
+            <strong>√(a² + b²)</strong> and the phase is the angle from the real
+            axis. Multiplying by j gives
+            <strong>j(a + jb) = −b + ja</strong>, a 90° rotation. The page does
+            not add a controller, frequency response, or time evolution.
+          </p>
+          <p class="small">
+            The complex plane is a representation. The same number can describe a
+            gain and phase, a point s = σ + jω, or a root of a polynomial. The
+            physical meaning comes from the problem and the units; the diagram
+            alone does not supply them.
+          </p>
+        </details>
+
+        <p class="note quiet">
+          The static Figure 5.1 and the chapter's definitions remain the main
+          route. This experiment changes the real and imaginary parts and shows
+          the resulting magnitude, phase, and rotated vector.
+        </p>
+      </main>
+
+      <footer class="lab-footer">
+        <p>
+          Chapter 5 · Figure 5.1 experiment · offline, deterministic, no AI.
+          This is a complex-number representation, not a frequency-response model.
+        </p>
+      </footer>
+    </div>
+
+    <script src="../shared/lab-ui.js"></script>
+    <script src="model.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,294 @@
+(function () {
+  "use strict";
+
+  const model = window.Figure51Model;
+  const ui = window.FigureLabUI;
+  const diagram = document.getElementById("diagram");
+  const liveSummary = document.getElementById("live-summary");
+  const presetButtons = Array.from(document.querySelectorAll("[data-preset]"));
+
+  const controls = {
+    real: document.getElementById("real"),
+    imag: document.getElementById("imag"),
+    realValue: document.getElementById("real-value"),
+    imagValue: document.getElementById("imag-value"),
+    rectangular: document.getElementById("rectangular-value"),
+    magnitude: document.getElementById("magnitude-value"),
+    phase: document.getElementById("phase-value"),
+    quadrant: document.getElementById("quadrant-value"),
+    polar: document.getElementById("polar-value"),
+    jz: document.getElementById("jz-value"),
+    caption: document.getElementById("diagram-caption"),
+  };
+
+  const COLORS = {
+    paper: "#fffdf8",
+    ink: "#1c2530",
+    body: "#39424d",
+    muted: "#596371",
+    line: "#b9ad96",
+    lightLine: "#e5ddcd",
+    teal: "#0d7067",
+    tealDark: "#08524b",
+    tealSoft: "#e2f1ed",
+    amber: "#995a0d",
+    amberSoft: "#fbf0dc",
+    coral: "#b6492e",
+  };
+
+  function escapeXml(value) {
+    return String(value).replace(/[&<>"']/g, function (character) {
+      return {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&apos;",
+      }[character];
+    });
+  }
+
+  function formatNumber(value, digits) {
+    return ui.formatNumber(Number(value), digits);
+  }
+
+  function scaledFontSize(value) {
+    const number = Number(value);
+    if (!Number.isFinite(number)) {
+      return value;
+    }
+    return number >= 22 ? number * 1.1 : number * 1.5;
+  }
+
+  function svgText(x, y, content, options) {
+    const settings = options || {};
+    return (
+      `<text x="${x}" y="${y}" font-size="${settings.fontSize ? scaledFontSize(settings.fontSize) : scaledFontSize(13)}"` +
+      `${settings.anchor ? ` text-anchor="${settings.anchor}"` : ""}` +
+      `${settings.weight ? ` font-weight="${settings.weight}"` : ""}` +
+      ` fill="${settings.fill || COLORS.ink}">${escapeXml(content)}</text>`
+    );
+  }
+
+  function readSettings() {
+    return {
+      real: parseFloat(controls.real.value),
+      imag: parseFloat(controls.imag.value),
+    };
+  }
+
+  function writeSettings(settings) {
+    controls.real.value = settings.real;
+    controls.imag.value = settings.imag;
+  }
+
+  function writeReadouts(result) {
+    controls.realValue.textContent = formatNumber(result.real, 1);
+    controls.imagValue.textContent = formatNumber(result.imag, 1);
+    controls.rectangular.textContent = `${formatNumber(result.real, 1)} ${
+      result.imag < 0 ? "−" : "+"
+    } ${formatNumber(Math.abs(result.imag), 1)}j`;
+    controls.magnitude.textContent = formatNumber(result.magnitude, 3);
+    controls.phase.textContent = result.phaseDeg === null
+      ? "undefined at origin"
+      : `${formatNumber(result.phaseDeg, 2)}°`;
+    controls.quadrant.textContent = result.quadrant;
+    controls.polar.textContent = result.polar;
+    controls.jz.textContent = `${formatNumber(result.jz.real, 1)} ${
+      result.jz.imag < 0 ? "−" : "+"
+    } ${formatNumber(Math.abs(result.jz.imag), 1)}j`;
+    controls.caption.textContent =
+      `z = ${result.real.toFixed(1)} + ${result.imag.toFixed(1)}j has magnitude ` +
+      `${result.magnitude.toFixed(3)} and phase ${result.phaseText}. ` +
+      `jz is ${result.jz.real.toFixed(1)} + ${result.jz.imag.toFixed(1)}j, ` +
+      "a 90° rotation with the same magnitude.";
+  }
+
+  function renderDiagram(result) {
+    const width = 900;
+    const height = 600;
+    const plotLeft = 180;
+    const plotTop = 80;
+    const plotSize = 430;
+    const centerX = plotLeft + plotSize / 2;
+    const centerY = plotTop + plotSize / 2;
+    const range = 6;
+    const scale = plotSize / (2 * range);
+
+    function xFor(value) {
+      return centerX + value * scale;
+    }
+
+    function yFor(value) {
+      return centerY - value * scale;
+    }
+
+    const zPath = `M ${xFor(result.real).toFixed(2)} ${yFor(result.imag).toFixed(2)}`;
+    const jzPath = `M ${xFor(result.jz.real).toFixed(2)} ${yFor(result.jz.imag).toFixed(2)}`;
+    const phaseArcPoints = [];
+    if (result.phaseDeg !== null) {
+      const angle = (result.angleRad || 0);
+      for (let index = 0; index <= 24; index += 1) {
+        const fraction = index / 24;
+        const current = angle * fraction;
+        phaseArcPoints.push(
+          `${index === 0 ? "M" : "L"} ${(centerX + 60 * Math.cos(current)).toFixed(2)} ${(centerY - 60 * Math.sin(current)).toFixed(2)}`,
+        );
+      }
+    }
+
+    const description =
+      `Complex plane with z = ${result.real.toFixed(1)} + ${result.imag.toFixed(1)}j. ` +
+      `The vector has magnitude ${result.magnitude.toFixed(3)} and phase ` +
+      `${result.phaseText}. The rotated vector jz is ` +
+      `${result.jz.real.toFixed(1)} + ${result.jz.imag.toFixed(1)}j.`;
+
+    const parts = [
+      `<title id="diagram-title">Complex plane: z and its rotation jz</title>`,
+      `<desc id="diagram-desc">${escapeXml(description)}</desc>`,
+      `<rect x="0" y="0" width="${width}" height="${height}" fill="${COLORS.paper}"/>`,
+      svgText(24, 34, "Complex numbers as magnitude and phase", {
+        fontSize: 22,
+        weight: 700,
+        fill: COLORS.tealDark,
+      }),
+      svgText(24, 56, "Rectangular form and polar form show the same point.", {
+        fontSize: 13,
+        fill: COLORS.muted,
+      }),
+      `<rect x="${plotLeft}" y="${plotTop}" width="${plotSize}" height="${plotSize}" fill="${COLORS.paper}" stroke="${COLORS.lightLine}" stroke-width="1.2"/>`,
+      `<line x1="${plotLeft}" y1="${centerY}" x2="${plotLeft + plotSize}" y2="${centerY}" stroke="${COLORS.line}" stroke-width="1.2"/>`,
+      `<line x1="${centerX}" y1="${plotTop}" x2="${centerX}" y2="${plotTop + plotSize}" stroke="${COLORS.line}" stroke-width="1.2"/>`,
+    ];
+
+    for (let tick = -5; tick <= 5; tick += 1) {
+      if (tick === 0) {
+        continue;
+      }
+      const x = xFor(tick);
+      const y = yFor(tick);
+      parts.push(
+        `<line x1="${x}" y1="${centerY - 4}" x2="${x}" y2="${centerY + 4}" stroke="${COLORS.muted}" stroke-width="1"/>`,
+        `<line x1="${centerX - 4}" y1="${y}" x2="${centerX + 4}" y2="${y}" stroke="${COLORS.muted}" stroke-width="1"/>`,
+      );
+      if (tick % 5 === 0) {
+        parts.push(
+          svgText(x, centerY + 22, tick.toFixed(0), {
+            fontSize: 11,
+            anchor: "middle",
+            fill: COLORS.muted,
+          }),
+          svgText(centerX + 18, y + 4, tick.toFixed(0), {
+            fontSize: 11,
+            fill: COLORS.muted,
+          }),
+        );
+      }
+    }
+
+    parts.push(
+      svgText(plotLeft + plotSize / 2, plotTop + plotSize + 38, "Real axis", {
+        fontSize: 13,
+        anchor: "middle",
+        fill: COLORS.body,
+      }),
+      svgText(centerX - 12, plotTop + 20, "Imaginary axis", {
+        fontSize: 13,
+        anchor: "end",
+        fill: COLORS.body,
+      }),
+    );
+
+    if (phaseArcPoints.length > 0) {
+      parts.push(
+        `<path d="${phaseArcPoints.join(" ")}" fill="none" stroke="${COLORS.amber}" stroke-width="1.5"/>`,
+      );
+    }
+
+    if (result.magnitude > 0) {
+      parts.push(
+        `<line x1="${centerX}" y1="${centerY}" x2="${xFor(result.real).toFixed(2)}" y2="${yFor(result.imag).toFixed(2)}" stroke="${COLORS.teal}" stroke-width="3"/>`,
+        `<circle cx="${xFor(result.real).toFixed(2)}" cy="${yFor(result.imag).toFixed(2)}" r="5" fill="${COLORS.teal}"/>`,
+        svgText(xFor(result.real) + 9, yFor(result.imag) - 9, "z", {
+          fontSize: 16,
+          weight: 700,
+          fill: COLORS.tealDark,
+        }),
+        `<line x1="${centerX}" y1="${centerY}" x2="${xFor(result.jz.real).toFixed(2)}" y2="${yFor(result.jz.imag).toFixed(2)}" stroke="${COLORS.amber}" stroke-width="2.2" stroke-dasharray="7 5"/>`,
+        `<circle cx="${xFor(result.jz.real).toFixed(2)}" cy="${yFor(result.jz.imag).toFixed(2)}" r="4" fill="${COLORS.amber}"/>`,
+        svgText(xFor(result.jz.real) + 9, yFor(result.jz.imag) - 9, "jz", {
+          fontSize: 15,
+          weight: 700,
+          fill: COLORS.amber,
+        }),
+      );
+    } else {
+      parts.push(
+        svgText(centerX, centerY - 20, "z = 0 (origin)", {
+          fontSize: 15,
+          anchor: "middle",
+          fill: COLORS.muted,
+        }),
+      );
+    }
+
+    parts.push(
+      svgText(24, 540, `|z| = ${result.magnitude.toFixed(3)}`, {
+        fontSize: 15,
+        fill: COLORS.tealDark,
+      }),
+      svgText(24, 564, `phase = ${result.phaseText}`, {
+        fontSize: 15,
+        fill: COLORS.body,
+      }),
+      svgText(24, 588, `quadrant = ${result.quadrant}`, {
+        fontSize: 15,
+        fill: COLORS.body,
+      }),
+    );
+
+    diagram.innerHTML = parts.join("");
+  }
+
+  function update() {
+    const settings = model.normalizeSettings(readSettings());
+    const result = model.analyze(settings);
+    const enriched = {
+      ...result,
+      angleRad: result.phaseDeg === null ? 0 : (result.phaseDeg * Math.PI) / 180,
+    };
+    writeSettings(result.settings);
+    writeReadouts(result);
+    renderDiagram(enriched);
+    ui.announce(liveSummary, result.message);
+  }
+
+  function applyPreset(name) {
+    const preset = model.PRESETS[name];
+    if (!preset) {
+      return;
+    }
+    writeSettings(preset.settings);
+    update();
+  }
+
+  [controls.real, controls.imag].forEach(function (input) {
+    input.addEventListener("input", update);
+    input.addEventListener("change", update);
+  });
+
+  presetButtons.forEach(function (button) {
+    button.addEventListener("click", function () {
+      applyPreset(button.getAttribute("data-preset"));
+    });
+  });
+
+  document.getElementById("reset").addEventListener("click", function () {
+    applyPreset("figure");
+  });
+
+  ui.bindPin(document.getElementById("pin-image"), { announcer: liveSummary });
+
+  writeSettings(model.DEFAULTS);
+  update();
+})();

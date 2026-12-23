@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta
+      name="description"
+      content="An offline first-order transfer-function experiment for Figure 5.2: compare an RC network and a tank, inspect the pole and pole-zero map, and compare inverse-Laplace step or impulse responses with a direct simulation."
+    >
+    <title>Experiment 5.2 — First-order transfer functions</title>
+    <link rel="stylesheet" href="../shared/lab.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to the experiment</a>
+
+    <div class="lab-shell">
+      <header class="lab-hero">
+        <p class="eyebrow">Chapter 5 · Figure 5.2 experiment</p>
+        <h1>First-order transfer functions</h1>
+        <p class="lede">
+          Compare an RC network and the Chapter 4 tank in the common form
+          G(s) = b/(s+a). Change the component or plant values, switch between
+          step and impulse views, and inspect the pole. The response panel shows
+          the inverse-Laplace prediction and a direct finite-step simulation.
+          The model is illustrative and time-invariant; it is not a controller
+          design.
+        </p>
+        <div class="badge-row" aria-label="Experiment properties">
+          <span class="badge">Runs offline</span>
+          <span class="badge">No AI required</span>
+          <span class="badge">First-order LTI model</span>
+        </div>
+      </header>
+
+      <main id="main" class="lab-main">
+        <noscript>
+          <p class="noscript">
+            This experiment needs JavaScript. It makes no network requests and
+            stores no data. The static Figure 5.2 in the book still works
+            without it.
+          </p>
+        </noscript>
+
+        <div class="experiment-layout">
+          <section class="panel pin-target" aria-labelledby="diagram-heading">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">Live transfer-function view</p>
+                <h2 id="diagram-heading">Pole and first-order response</h2>
+              </div>
+              <button id="pin-image" class="pin-button" type="button" aria-pressed="false">Pin image to top</button>
+            </div>
+            <svg
+              id="diagram"
+              class="diagram"
+              viewBox="0 0 900 600"
+              font-family="Segoe UI, Arial, sans-serif"
+              role="img"
+              aria-labelledby="diagram-title diagram-desc"
+            ></svg>
+            <p id="diagram-caption" class="diagram-caption"></p>
+            <p id="live-summary" class="visually-hidden" aria-live="polite"></p>
+          </section>
+
+          <aside class="panel controls-panel" aria-labelledby="controls-heading">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">First-order model</p>
+                <h2 id="controls-heading">Change the model</h2>
+              </div>
+            </div>
+
+            <p class="small">
+              The transfer function is G(s) = b/(s+a). The pole is at −a and
+              there is no finite zero. The first-order model has zero initial
+              output condition and constant parameters.
+            </p>
+
+            <div class="field">
+              <span id="mode-label" class="field-label">Model</span>
+              <div
+                class="segmented two-up"
+                role="radiogroup"
+                aria-labelledby="mode-label"
+                aria-describedby="mode-help"
+              >
+                <label>
+                  <input type="radio" name="mode" value="rc" checked>
+                  <span>RC network</span>
+                </label>
+                <label>
+                  <input type="radio" name="mode" value="tank">
+                  <span>Tank</span>
+                </label>
+              </div>
+              <p id="mode-help" class="field-help">
+                RC: G(s) = 1/(RCs+1). Tank: G(s) = 1/(As+k).
+              </p>
+            </div>
+
+            <div id="rc-fields">
+              <div class="field-row">
+                <div class="field">
+                  <div class="field-label">
+                    <label for="rc-r">Resistance R</label>
+                    <output id="rc-r-value" for="rc-r">10.0 kΩ</output>
+                  </div>
+                  <input id="rc-r" type="range" min="1000" max="10000" step="1000" value="10000" aria-describedby="rc-r-help">
+                  <p id="rc-r-help" class="field-help">The resistor in series with the capacitor.</p>
+                </div>
+                <div class="field">
+                  <div class="field-label">
+                    <label for="rc-c">Capacitance C</label>
+                    <output id="rc-c-value" for="rc-c">100 μF</output>
+                  </div>
+                  <input id="rc-c" type="range" min="0.00001" max="0.0001" step="0.00001" value="0.0001" aria-describedby="rc-c-help">
+                  <p id="rc-c-help" class="field-help">The capacitor from the output node to ground.</p>
+                </div>
+              </div>
+            </div>
+
+            <div id="tank-fields" hidden>
+              <div class="field-row">
+                <div class="field">
+                  <div class="field-label">
+                    <label for="tank-a">Tank area A</label>
+                    <output id="tank-a-value" for="tank-a">2.0 m²</output>
+                  </div>
+                  <input id="tank-a" type="range" min="1" max="4" step="0.1" value="2" aria-describedby="tank-a-help">
+                  <p id="tank-a-help" class="field-help">Cross-sectional area.</p>
+                </div>
+                <div class="field">
+                  <div class="field-label">
+                    <label for="tank-k">Leak coefficient k</label>
+                    <output id="tank-k-value" for="tank-k">0.020 m²/s</output>
+                  </div>
+                  <input id="tank-k" type="range" min="0.02" max="0.05" step="0.005" value="0.02" aria-describedby="tank-k-help">
+                  <p id="tank-k-help" class="field-help">The leak is q<sub>out</sub> = k h.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <span id="view-label" class="field-label">View</span>
+              <div
+                class="segmented two-up"
+                role="radiogroup"
+                aria-labelledby="view-label"
+                aria-describedby="view-help"
+              >
+                <label>
+                  <input type="radio" name="view" value="step" checked>
+                  <span>Step</span>
+                </label>
+                <label>
+                  <input type="radio" name="view" value="impulse">
+                  <span>Impulse</span>
+                </label>
+              </div>
+              <p id="view-help" class="field-help">
+                Step: constant input. Impulse: idealized unit-area input.
+              </p>
+            </div>
+
+            <div class="preset-grid" aria-label="Presets">
+              <button class="button preset-button" type="button" data-preset="figure">
+                <strong>Figure 5.2</strong>
+                <small>RC: 10 kΩ, 100 μF, pole −1.</small>
+              </button>
+              <button class="button preset-button" type="button" data-preset="tank">
+                <strong>Tank example</strong>
+                <small>A = 2 m², k = 0.02 m²/s.</small>
+              </button>
+              <button class="button preset-button" type="button" data-preset="fastRC">
+                <strong>Fast RC</strong>
+                <small>1 kΩ, 10 μF: pole −100.</small>
+              </button>
+              <button class="button preset-button" type="button" data-preset="mediumRC">
+                <strong>Medium RC</strong>
+                <small>5 kΩ, 50 μF: pole −4.</small>
+              </button>
+            </div>
+
+            <div class="button-row">
+              <button id="reset" class="button button-primary" type="button">
+                Reset to Figure 5.2
+              </button>
+            </div>
+          </aside>
+        </div>
+
+        <div class="results-grid">
+          <section class="panel" aria-labelledby="readout-heading">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">What the model records</p>
+                <h2 id="readout-heading">Transfer function and pole</h2>
+              </div>
+            </div>
+            <table class="readout-table">
+              <thead>
+                <tr>
+                  <th scope="col">Quantity</th>
+                  <th scope="col">Value</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Transfer function</th>
+                  <td class="value" id="transfer-value">—</td>
+                </tr>
+                <tr>
+                  <th scope="row">Pole</th>
+                  <td class="value" id="pole-value">—</td>
+                </tr>
+                <tr>
+                  <th scope="row">Finite zeros</th>
+                  <td class="value" id="zero-value">—</td>
+                </tr>
+                <tr>
+                  <th scope="row">Properness</th>
+                  <td class="value" id="proper-value">—</td>
+                </tr>
+                <tr>
+                  <th scope="row">DC gain</th>
+                  <td class="value" id="dc-gain-value">—</td>
+                </tr>
+                <tr>
+                  <th scope="row">Final step value</th>
+                  <td class="value" id="final-step-value">—</td>
+                </tr>
+                <tr>
+                  <th scope="row">Impulse peak</th>
+                  <td class="value" id="impulse-peak-value">—</td>
+                </tr>
+                <tr>
+                  <th scope="row">Laplace prediction at the end</th>
+                  <td class="value" id="laplace-final-value">—</td>
+                </tr>
+                <tr>
+                  <th scope="row">Direct simulation at the end</th>
+                  <td class="value" id="direct-final-value">—</td>
+                </tr>
+              </tbody>
+            </table>
+            <p id="readout-note" class="small">
+              The pole is −a; no finite zero is present. The final step and
+              impulse peak are properties of the selected model and input view.
+            </p>
+          </section>
+
+          <section class="panel" aria-labelledby="notice-heading">
+            <h2 id="notice-heading">What to notice</h2>
+            <ul>
+              <li>The transfer function is strictly proper; the numerator is a nonzero constant.</li>
+              <li>A pole farther left decays faster; changing R, C, A, or k changes the pole.</li>
+              <li>The DC gain is G(0), not a universal final value for every input.</li>
+              <li>The direct simulation follows the inverse-Laplace curve as the time step is reduced.</li>
+              <li>The model has zero initial conditions and no controller, delay, saturation, or noise.</li>
+            </ul>
+          </section>
+        </div>
+
+        <details class="details">
+          <summary>How this model works</summary>
+          <p>
+            For a first-order model, <strong>G(s) = b/(s+a)</strong>, the pole
+            is at <strong>s = −a</strong> and there is no finite zero. The
+            inverse-Laplace impulse response is <strong>b e<sup>−at</sup></strong>
+            and the unit-step response is
+            <strong>(b/a)(1 − e<sup>−at</sup>)</strong>.
+          </p>
+          <p class="small">
+            The direct simulation uses
+            <strong>dy/dt = −ay + bu</strong> and a finite step. The impulse
+            view starts the direct state at b with zero input; it is a direct
+            check of the impulse-response formula, not a claim that a physical
+            switch produces an ideal impulse. The model is a first-order LTI
+            teaching model, not a controller or a measured component.
+          </p>
+        </details>
+
+        <p class="note quiet">
+          The static Figure 5.2 and the chapter's derivations remain the main
+          route. This experiment compares RC and tank models and checks the
+          Laplace prediction against a direct simulation.
+        </p>
+      </main>
+
+      <footer class="lab-footer">
+        <p>
+          Chapter 5 · Figure 5.2 experiment · offline, deterministic, no AI.
+          This is a first-order LTI illustration, not a controller design.
+        </p>
+      </footer>
+    </div>
+
+    <script src="../shared/lab-ui.js"></script>
+    <script src="model.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
