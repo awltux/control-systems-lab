@@ -98,6 +98,7 @@
       result.jz.imag < 0 ? "−" : "+"
     } ${formatNumber(Math.abs(result.jz.imag), 1)}j`;
     controls.caption.textContent =
+      "The horizontal axis is Re and the vertical axis is Im. " +
       `z = ${result.real.toFixed(1)} + ${result.imag.toFixed(1)}j has magnitude ` +
       `${result.magnitude.toFixed(3)} and phase ${result.phaseText}. ` +
       `jz is ${result.jz.real.toFixed(1)} + ${result.jz.imag.toFixed(1)}j, ` +
@@ -138,7 +139,8 @@
     }
 
     const description =
-      `Complex plane with z = ${result.real.toFixed(1)} + ${result.imag.toFixed(1)}j. ` +
+      `Complex plane with horizontal Re axis and vertical Im axis. ` +
+      `z = ${result.real.toFixed(1)} + ${result.imag.toFixed(1)}j. ` +
       `The vector has magnitude ${result.magnitude.toFixed(3)} and phase ` +
       `${result.phaseText}. The rotated vector jz is ` +
       `${result.jz.real.toFixed(1)} + ${result.jz.imag.toFixed(1)}j.`;
@@ -146,6 +148,7 @@
     const parts = [
       `<title id="diagram-title">Complex plane: z and its rotation jz</title>`,
       `<desc id="diagram-desc">${escapeXml(description)}</desc>`,
+      `<defs><marker id="axis-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="${COLORS.line}"/></marker></defs>`,
       `<rect x="0" y="0" width="${width}" height="${height}" fill="${COLORS.paper}"/>`,
       svgText(24, 34, "Complex numbers as magnitude and phase", {
         fontSize: 22,
@@ -157,8 +160,8 @@
         fill: COLORS.muted,
       }),
       `<rect x="${plotLeft}" y="${plotTop}" width="${plotSize}" height="${plotSize}" fill="${COLORS.paper}" stroke="${COLORS.lightLine}" stroke-width="1.2"/>`,
-      `<line x1="${plotLeft}" y1="${centerY}" x2="${plotLeft + plotSize}" y2="${centerY}" stroke="${COLORS.line}" stroke-width="1.2"/>`,
-      `<line x1="${centerX}" y1="${plotTop}" x2="${centerX}" y2="${plotTop + plotSize}" stroke="${COLORS.line}" stroke-width="1.2"/>`,
+      `<line x1="${plotLeft}" y1="${centerY}" x2="${plotLeft + plotSize}" y2="${centerY}" stroke="${COLORS.line}" stroke-width="1.2" marker-end="url(#axis-arrow)"/>`,
+      `<line x1="${centerX}" y1="${plotTop + plotSize}" x2="${centerX}" y2="${plotTop}" stroke="${COLORS.line}" stroke-width="1.2" marker-end="url(#axis-arrow)"/>`,
     ];
 
     for (let tick = -5; tick <= 5; tick += 1) {
@@ -187,15 +190,21 @@
     }
 
     parts.push(
-      svgText(plotLeft + plotSize / 2, plotTop + plotSize + 38, "Real axis", {
+      svgText(plotLeft + plotSize + 18, centerY + 5, "Re", {
         fontSize: 13,
-        anchor: "middle",
+        anchor: "start",
+        weight: 700,
         fill: COLORS.body,
       }),
-      svgText(centerX - 12, plotTop + 20, "Imaginary axis", {
+      svgText(centerX - 12, plotTop + 18, "Im", {
         fontSize: 13,
         anchor: "end",
+        weight: 700,
         fill: COLORS.body,
+      }),
+      svgText(centerX + 12, centerY + 20, "0", {
+        fontSize: 11,
+        fill: COLORS.muted,
       }),
     );
 

@@ -52,12 +52,14 @@ function, or a controller.
 
 ## Display and accessibility
 
-The pinned SVG shows the complex plane with labelled axes, the vector `z`, the
-rotated vector `jz`, a phase arc, and the numeric readouts. The caption and
-accessible description repeat the key values. The live region announces the
-model summary. Controls are labelled, the preset and reset are native buttons,
-and the pin control uses `aria-pressed`. The page has a no-script fallback and
-works from `file://`.
+The pinned SVG shows the complex plane with the positive ends of the axes
+labelled **Re** (horizontal) and **Im** (vertical), arrowheads on those positive
+ends, and a **0** at the origin. It also shows the vector `z`, the rotated vector
+`jz`, a phase arc, and the numeric readouts. The caption and accessible
+description repeat the axis and key values. The live region announces the model
+summary. Controls are labelled, the preset and reset are native buttons, and the
+pin control uses `aria-pressed`. The page has a no-script fallback and works from
+`file://`.
 
 ## Tests
 
@@ -68,7 +70,8 @@ node --test figure-labs/05.1-complex-plane/tests/model.test.js
 The tests cover model identity/defaults, magnitude and phase in all quadrants,
 axes, the origin, `jz`, presets, clamping, determinism/non-mutation, offline/
 no-network/no-storage/no-AI rules, labelled controls, readouts, the live region,
-the pin control, the SVG title/description, and no duplicate ids.
+the pin control, the SVG title/description, the Re/Im end labels with arrowheads
+and origin 0, and no duplicate ids.
 
 ## Boundaries
 

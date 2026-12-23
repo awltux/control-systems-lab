@@ -125,6 +125,16 @@ test("the page is offline and has no AI or network dependency", () => {
   assert.match(page, /<script src="app\.js"><\/script>/);
 });
 
+test("the complex plane labels the Re and Im axes at their positive ends", () => {
+  const app = read("../app.js");
+
+  assert.match(app, /svgText\(plotLeft \+ plotSize \+ 18, centerY \+ 5, "Re"/);
+  assert.match(app, /svgText\(centerX - 12, plotTop \+ 18, "Im"/);
+  assert.match(app, /svgText\(centerX \+ 12, centerY \+ 20, "0"/);
+  assert.match(app, /marker-end="url\(#axis-arrow\)"/);
+  assert.doesNotMatch(app, /"Real axis"|"Imaginary axis"/);
+});
+
 test("the page has labelled controls, readouts, and the shared pin", () => {
   const page = read("../index.html");
   const app = read("../app.js");
