@@ -1,12 +1,12 @@
-# Figure Lab 7.1 — Series RLC network
+﻿# Figure Lab 7.1 â€” Series RLC network
 
 | Field | Value |
 |---|---|
-| Model ID | `fig-7.1` |
+| Model ID | `fig-7.2` |
 | Version | `0.1.0` |
 | Title | Series RLC network |
-| Book figure | Chapter 7, Figure 7.1 |
-| Page | `figure-labs/07.1-series-rlc-network/index.html` |
+| Book figure | Chapter 7, Figure 7.2 |
+| Page | `figure-labs/07.2-series-rlc-network/index.html` |
 | Model type | Illustrative electrical-network model |
 
 ## Purpose
@@ -21,12 +21,12 @@ measured circuit.
 
 | Control | Range | Default | Effect |
 |---|---:|---:|---|
-| Resistance `R` | 1–10 Ohm, step 1 | 2 | Resistance in the series loop. |
-| Inductance `L` | 0.1–1 H, step 0.1 | 0.5 | Inductance in the series loop. |
-| Capacitance `C` | 0.005–0.05 F, step 0.005 | 0.01 | Capacitor whose voltage is the output. |
+| Resistance `R` | 1â€“10 Ohm, step 1 | 2 | Resistance in the series loop. |
+| Inductance `L` | 0.1â€“1 H, step 0.1 | 0.5 | Inductance in the series loop. |
+| Capacitance `C` | 0.005â€“0.05 F, step 0.005 | 0.01 | Capacitor whose voltage is the output. |
 
-Presets: Figure 7.1, low resistance, high resistance, large capacitance, and
-large inductance. Reset returns to Figure 7.1.
+Presets: Figure 7.2, low resistance, high resistance, large capacitance, and
+large inductance. Reset returns to Figure 7.2.
 
 ## Model
 
@@ -46,7 +46,7 @@ $$
 $$
 
 The default is `R = 2`, `L = 0.5`, `C = 0.01`, giving
-`1/(0.005s² + 0.02s + 1)`. The DC gain is 1, so the final capacitor voltage for a
+`1/(0.005sÂ² + 0.02s + 1)`. The DC gain is 1, so the final capacitor voltage for a
 1 V step is 1 V.
 
 The model integrates the loop current and capacitor voltage directly with
@@ -66,7 +66,7 @@ from `file://`.
 ## Tests
 
 ```powershell
-node --test figure-labs/07.1-series-rlc-network/tests/model.test.js
+node --test figure-labs/07.2-series-rlc-network/tests/model.test.js
 ```
 
 The tests cover model identity/defaults, transfer functions, the RLC state
@@ -80,3 +80,5 @@ The loop is an ideal linear RLC network with zero initial current and voltage,
 constant parameters, and a 1 V step. It is not a real circuit, a measurement, a
 controller, or a second-order performance analysis. The figure shows a finite-step
 illustration.
+
+

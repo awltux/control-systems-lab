@@ -14,8 +14,9 @@ Open a page directly:
 - [Experiment 4.2 — Heater balance](04.2-heater-balance/index.html)
 - [Experiment 5.1 — Complex numbers as magnitude and phase](05.1-complex-plane/index.html)
 - [Experiment 5.2 — First-order transfer functions](05.2-first-order-transfer-function/index.html)
-- [Experiment 7.1 — Series RLC network](07.1-series-rlc-network/index.html)
-- [Experiment 7.2 — DC motor](07.2-dc-motor/index.html)
+- [Experiment 7.1 — KVL and KCL](07.1-kvl-kcl/index.html)
+- [Experiment 7.2 — Series RLC network](07.2-series-rlc-network/index.html)
+- [Experiment 7.3 — DC motor](07.3-dc-motor/index.html)
 - [Experiment 12.1 — The first-order step response](12.1-first-order-step-response/index.html)
 
 ## Purpose

@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta
+      name="description"
+      content="An offline KVL and KCL experiment for Figure 7.1: vary a source and three resistors in a two-branch network and inspect the loop-voltage and node-current balances."
+    >
+    <title>Experiment 7.1 — KVL and KCL</title>
+    <link rel="stylesheet" href="../shared/lab.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to the experiment</a>
+    <div class="lab-shell">
+      <header class="lab-hero">
+        <p class="eyebrow">Chapter 7 · Figure 7.1 experiment</p>
+        <h1>KVL and KCL</h1>
+        <p class="lede">
+          A source feeds a series resistor and then two parallel branches. Vary the
+          source voltage and the three resistances, then inspect the node current
+          balance and the two loop voltage balances. This is an illustrative DC
+          resistive network, not a controller design.
+        </p>
+        <div class="badge-row" aria-label="Experiment properties">
+          <span class="badge">Runs offline</span>
+          <span class="badge">No AI required</span>
+          <span class="badge">Circuit laws</span>
+        </div>
+      </header>
+
+      <main id="main" class="lab-main">
+        <noscript>
+          <p class="noscript">
+            This experiment needs JavaScript. It makes no network requests and
+            stores no data. The static Figure 7.1 in the book still works without it.
+          </p>
+        </noscript>
+
+        <div class="experiment-layout">
+          <section class="panel pin-target pin-target-scroll" aria-labelledby="diagram-heading">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">Live circuit view</p>
+                <h2 id="diagram-heading">KVL and KCL at the shared node</h2>
+              </div>
+              <button id="pin-panel" class="pin-button" type="button" aria-pressed="false">Pin panel to top</button>
+            </div>
+            <svg
+              id="diagram"
+              class="diagram"
+              viewBox="0 0 900 600"
+              role="img"
+              aria-labelledby="diagram-title diagram-desc"
+            ></svg>
+            <p id="diagram-caption" class="diagram-caption"></p>
+            <p id="live-summary" class="visually-hidden" aria-live="polite"></p>
+          </section>
+
+          <aside class="panel controls-panel" aria-labelledby="controls-heading">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">Resistive network</p>
+                <h2 id="controls-heading">Change the circuit</h2>
+              </div>
+            </div>
+            <p class="small">
+              The source is a DC voltage. R1 is in series with the parallel pair
+              R2 and R3. All resistances are positive.
+            </p>
+
+            <div class="field">
+              <div class="field-label">
+                <label for="source">Source Vs</label>
+                <output id="source-value" for="source">12 V</output>
+              </div>
+              <input id="source" type="range" min="1" max="24" step="1" value="12" aria-describedby="source-help">
+              <p id="source-help" class="field-help">The ideal DC source voltage.</p>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <div class="field-label">
+                  <label for="r1">Series R1</label>
+                  <output id="r1-value" for="r1">2 Ω</output>
+                </div>
+                <input id="r1" type="range" min="1" max="10" step="1" value="2" aria-describedby="r1-help">
+                <p id="r1-help" class="field-help">The series resistance.</p>
+              </div>
+              <div class="field">
+                <div class="field-label">
+                  <label for="r2">Branch R2</label>
+                  <output id="r2-value" for="r2">4 Ω</output>
+                </div>
+                <input id="r2" type="range" min="1" max="10" step="1" value="4" aria-describedby="r2-help">
+                <p id="r2-help" class="field-help">The first parallel branch.</p>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-label">
+                <label for="r3">Branch R3</label>
+                <output id="r3-value" for="r3">4 Ω</output>
+              </div>
+              <input id="r3" type="range" min="1" max="10" step="1" value="4" aria-describedby="r3-help">
+              <p id="r3-help" class="field-help">The second parallel branch.</p>
+            </div>
+
+            <div class="preset-grid" aria-label="Presets">
+              <button class="button preset-button" type="button" data-preset="figure">
+                <strong>Figure 7.1</strong>
+                <small>12 V, R1 = 2 Ω, R2 = R3 = 4 Ω.</small>
+              </button>
+              <button class="button preset-button" type="button" data-preset="balancedBranches">
+                <strong>Balanced branches</strong>
+                <small>R2 = R3 = 4 Ω.</small>
+              </button>
+              <button class="button preset-button" type="button" data-preset="unequalBranches">
+                <strong>Unequal branches</strong>
+                <small>R2 = 2 Ω, R3 = 8 Ω.</small>
+              </button>
+              <button class="button preset-button" type="button" data-preset="highSeries">
+                <strong>High series resistance</strong>
+                <small>R1 = 8 Ω.</small>
+              </button>
+              <button class="button preset-button" type="button" data-preset="lowBranches">
+                <strong>Low branch resistances</strong>
+                <small>R2 = R3 = 2 Ω.</small>
+              </button>
+            </div>
+
+            <div class="button-row">
+              <button id="reset" class="button button-primary" type="button">Reset to Figure 7.1</button>
+            </div>
+          </aside>
+        </div>
+
+        <div class="results-grid">
+          <section class="panel" aria-labelledby="readout-heading">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">What the laws predict</p>
+                <h2 id="readout-heading">Voltages, currents, and residuals</h2>
+              </div>
+            </div>
+            <table class="readout-table">
+              <thead><tr><th scope="col">Quantity</th><th scope="col">Value</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Node voltage</th><td class="value" id="node-value">—</td></tr>
+                <tr><th scope="row">Source current i1</th><td class="value" id="i1-value">—</td></tr>
+                <tr><th scope="row">Branch current i2</th><td class="value" id="i2-value">—</td></tr>
+                <tr><th scope="row">Branch current i3</th><td class="value" id="i3-value">—</td></tr>
+                <tr><th scope="row">KCL residual i1 − i2 − i3</th><td class="value" id="kcl-value">—</td></tr>
+                <tr><th scope="row">KVL loop 1 residual Vs − vR1 − vR2</th><td class="value" id="kvl1-value">—</td></tr>
+                <tr><th scope="row">KVL loop 2 residual Vs − vR1 − vR3</th><td class="value" id="kvl2-value">—</td></tr>
+                <tr><th scope="row">Outer loop residual vR2 − vR3</th><td class="value" id="outer-value">—</td></tr>
+              </tbody>
+            </table>
+            <p class="small">The residuals are numerical checks; they should be zero within rounding.</p>
+          </section>
+
+          <section class="panel" aria-labelledby="notice-heading">
+            <h2 id="notice-heading">What to notice</h2>
+            <ul>
+              <li>At the shared node, the current entering from R1 equals the sum of the currents leaving through R2 and R3.</li>
+              <li>Around each closed loop, the source rise equals the sum of the resistor voltage drops.</li>
+              <li>Changing one branch resistance changes both branch currents and the node voltage.</li>
+              <li>The two parallel branches have the same node voltage, but their currents differ when their resistances differ.</li>
+              <li>These are DC resistive results. In the s-domain, replace R by its impedance; KVL and KCL keep the same form.</li>
+            </ul>
+          </section>
+        </div>
+
+        <details class="details">
+          <summary>How the network is solved</summary>
+          <p>
+            The parallel pair has <strong>R2 || R3 = R2R3/(R2+R3)</strong>. The
+            source current is <strong>i1 = Vs/(R1 + R2||R3)</strong>, and the node
+            voltage is <strong>vA = i1(R2||R3)</strong>. The branch currents are
+            <strong>i2 = vA/R2</strong> and <strong>i3 = vA/R3</strong>. The voltage
+            drops are <strong>vR1 = i1R1</strong>, <strong>vR2 = vA</strong>, and
+            <strong>vR3 = vA</strong>.
+          </p>
+          <p class="small">
+            KVL and KCL are identities of the network equations, not controller
+            commands. The model uses ideal resistors and an ideal source; it has no
+            noise, tolerance, power limit, or thermal drift. It demonstrates the
+            laws, not a hardware design.
+          </p>
+        </details>
+
+        <p class="note quiet">
+          The static Figure 7.1 and the section's equations remain the main route.
+          This experiment changes the resistors and shows why the balances remain
+          zero while the individual voltages and currents change.
+        </p>
+      </main>
+
+      <footer class="lab-footer">
+        <p>Chapter 7 · Figure 7.1 experiment · offline, deterministic, no AI. Illustrative circuit, not a controller design.</p>
+      </footer>
+    </div>
+    <script src="../shared/lab-ui.js"></script>
+    <script src="model.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

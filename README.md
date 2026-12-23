@@ -13,7 +13,7 @@ The first practice pilot is **App 12.1 — First-Order Time Constant** for Chapt
 3. In **Practice**, choose a fixed variant, predict the output at the asked time, and check your answer. The response curve remains hidden until you submit.
 4. For a mentor session, use **Session data** to copy or download a JSON snapshot of the current settings and results.
 
-For Chapters 1, 2, 3, 4, 5, 7, and 12, open the thirteen optional experiments directly:
+For Chapters 1, 2, 3, 4, 5, 7, and 12, open the fourteen optional experiments directly:
 
 - [Experiment 1.1 — Schedule versus thermostat](figure-labs/01.1-schedule-vs-thermostat/index.html)
 - [Experiment 1.2 — Open loop versus feedback](figure-labs/01.2-open-vs-feedback/index.html)
@@ -25,11 +25,12 @@ For Chapters 1, 2, 3, 4, 5, 7, and 12, open the thirteen optional experiments di
 - [Experiment 4.2 — Heater balance](figure-labs/04.2-heater-balance/index.html)
 - [Experiment 5.1 — Complex numbers as magnitude and phase](figure-labs/05.1-complex-plane/index.html)
 - [Experiment 5.2 — First-order transfer functions](figure-labs/05.2-first-order-transfer-function/index.html)
-- [Experiment 7.1 — Series RLC network](figure-labs/07.1-series-rlc-network/index.html)
-- [Experiment 7.2 — DC motor](figure-labs/07.2-dc-motor/index.html)
+- [Experiment 7.1 — KVL and KCL](figure-labs/07.1-kvl-kcl/index.html)
+- [Experiment 7.2 — Series RLC network](figure-labs/07.2-series-rlc-network/index.html)
+- [Experiment 7.3 — DC motor](figure-labs/07.3-dc-motor/index.html)
 - [Experiment 12.1 — The first-order step response](figure-labs/12.1-first-order-step-response/index.html)
 
-All thirteen pages let you pin the live image to the top of the viewport while adjusting the controls. They need no AI, server, or network connection and are not scored practice items.
+All fourteen pages let you pin the live image to the top of the viewport while adjusting the controls. They need no AI, server, or network connection and are not scored practice items.
 
 ## Using the AI mentor
 
@@ -102,7 +103,7 @@ The suite verifies the closed-form model, the 63.2% point, the 95% time, scaling
 - The app models a **linear first-order step response with zero initial output**. It does not include noise, delay, saturation, nonlinearity, or a second time scale.
 - It is a teaching model, not a design for a real plant.
 - The practice variants are frozen publication artifacts. The app does not generate official variants at runtime.
-- The figure labs are exploratory models of the illustrative figures, not measured greenhouse data and not scored practice items. The Chapter 2 labs model the design process and requirements rather than a plant; the Chapter 4 labs model a linear tank leak and a lumped heater balance; the Chapter 5 labs model a complex-plane representation and first-order LTI transfer functions; the Chapter 7 labs model a series RLC network and an ideal DC motor. Their assumptions are documented in each lab's `spec.md`.
+- The figure labs are exploratory models of the illustrative figures, not measured greenhouse data and not scored practice items. The Chapter 2 labs model the design process and requirements rather than a plant; the Chapter 4 labs model a linear tank leak and a lumped heater balance; the Chapter 5 labs model a complex-plane representation and first-order LTI transfer functions; the Chapter 7 labs model a KVL/KCL resistive network, a series RLC network, and an ideal DC motor. Their assumptions are documented in each lab's `spec.md`.
 - The pilot is a technical and pedagogical starting point. The book's full chapter, answers, and additional practice material remain to be written.
 
 ## Rights

@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8">
@@ -6,16 +6,16 @@
     <meta name="color-scheme" content="light">
     <meta
       name="description"
-      content="An offline DC-motor experiment for Figure 7.2: vary resistance, inductance, inertia, friction, voltage, and load torque, inspect the transfer functions and time constants, and compare the speed response."
+      content="An offline DC-motor experiment for Figure 7.3: vary resistance, inductance, inertia, friction, voltage, and load torque, inspect the transfer functions and time constants, and compare the speed response."
     >
-    <title>Experiment 7.2 — DC motor</title>
+    <title>Experiment 7.3 â€” DC motor</title>
     <link rel="stylesheet" href="../shared/lab.css">
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to the experiment</a>
     <div class="lab-shell">
       <header class="lab-hero">
-        <p class="eyebrow">Chapter 7 · Figure 7.2 experiment</p>
+        <p class="eyebrow">Chapter 7 Â· Figure 7.3 experiment</p>
         <h1>DC motor</h1>
         <p class="lede">
           An electrical voltage drives an electromagnetic torque, and the rotating
@@ -36,7 +36,7 @@
         <noscript>
           <p class="noscript">
             This experiment needs JavaScript. It makes no network requests and
-            stores no data. The static Figure 7.2 in the book still works without it.
+            stores no data. The static Figure 7.3 in the book still works without it.
           </p>
         </noscript>
 
@@ -76,7 +76,7 @@
               <div class="field">
                 <div class="field-label">
                   <label for="resistance">Resistance R</label>
-                  <output id="resistance-value" for="resistance">2.0 Ω</output>
+                  <output id="resistance-value" for="resistance">2.0 Î©</output>
                 </div>
                 <input id="resistance" type="range" min="1" max="5" step="0.5" value="2" aria-describedby="resistance-help">
                 <p id="resistance-help" class="field-help">Winding resistance.</p>
@@ -95,7 +95,7 @@
               <div class="field">
                 <div class="field-label">
                   <label for="inertia">Inertia J</label>
-                  <output id="inertia-value" for="inertia">0.020 kg·m²</output>
+                  <output id="inertia-value" for="inertia">0.020 kgÂ·mÂ²</output>
                 </div>
                 <input id="inertia" type="range" min="0.005" max="0.05" step="0.005" value="0.02" aria-describedby="inertia-help">
                 <p id="inertia-help" class="field-help">Shaft and load inertia.</p>
@@ -103,7 +103,7 @@
               <div class="field">
                 <div class="field-label">
                   <label for="damping">Friction b</label>
-                  <output id="damping-value" for="damping">0.020 N·m·s/rad</output>
+                  <output id="damping-value" for="damping">0.020 NÂ·mÂ·s/rad</output>
                 </div>
                 <input id="damping" type="range" min="0" max="0.05" step="0.005" value="0.02" aria-describedby="damping-help">
                 <p id="damping-help" class="field-help">Viscous friction at the shaft.</p>
@@ -122,7 +122,7 @@
               <div class="field">
                 <div class="field-label">
                   <label for="load">Load torque T_L</label>
-                  <output id="load-value" for="load">0.00 N·m</output>
+                  <output id="load-value" for="load">0.00 NÂ·m</output>
                 </div>
                 <input id="load" type="range" min="0" max="0.2" step="0.01" value="0" aria-describedby="load-help">
                 <p id="load-help" class="field-help">Opposing load torque from t = 0.</p>
@@ -131,7 +131,7 @@
 
             <div class="preset-grid" aria-label="Presets">
               <button class="button preset-button" type="button" data-preset="figure">
-                <strong>Figure 7.2</strong>
+                <strong>Figure 7.3</strong>
                 <small>Unloaded, 12 V, default motor.</small>
               </button>
               <button class="button preset-button" type="button" data-preset="lowInductance">
@@ -140,20 +140,20 @@
               </button>
               <button class="button preset-button" type="button" data-preset="lowInertia">
                 <strong>Low inertia</strong>
-                <small>J = 0.005 kg·m².</small>
+                <small>J = 0.005 kgÂ·mÂ².</small>
               </button>
               <button class="button preset-button" type="button" data-preset="highFriction">
                 <strong>High friction</strong>
-                <small>b = 0.05 N·m·s/rad.</small>
+                <small>b = 0.05 NÂ·mÂ·s/rad.</small>
               </button>
               <button class="button preset-button" type="button" data-preset="loaded">
                 <strong>Loaded motor</strong>
-                <small>T_L = 0.10 N·m.</small>
+                <small>T_L = 0.10 NÂ·m.</small>
               </button>
             </div>
 
             <div class="button-row">
-              <button id="reset" class="button button-primary" type="button">Reset to Figure 7.2</button>
+              <button id="reset" class="button button-primary" type="button">Reset to Figure 7.3</button>
             </div>
           </aside>
         </div>
@@ -169,13 +169,13 @@
             <table class="readout-table">
               <thead><tr><th scope="col">Quantity</th><th scope="col">Value</th></tr></thead>
               <tbody>
-                <tr><th scope="row">Voltage-to-speed transfer</th><td class="value" id="transfer-voltage-value">—</td></tr>
-                <tr><th scope="row">Load-to-speed transfer</th><td class="value" id="transfer-load-value">—</td></tr>
-                <tr><th scope="row">Electrical time constant L/R</th><td class="value" id="tau-e-value">—</td></tr>
-                <tr><th scope="row">Mechanical time constant J/b</th><td class="value" id="tau-m-value">—</td></tr>
-                <tr><th scope="row">Steady speed</th><td class="value" id="steady-value">—</td></tr>
-                <tr><th scope="row">Tachometer output</th><td class="value" id="tach-value">—</td></tr>
-                <tr><th scope="row">Simulated speed at the end</th><td class="value" id="final-speed-value">—</td></tr>
+                <tr><th scope="row">Voltage-to-speed transfer</th><td class="value" id="transfer-voltage-value">â€”</td></tr>
+                <tr><th scope="row">Load-to-speed transfer</th><td class="value" id="transfer-load-value">â€”</td></tr>
+                <tr><th scope="row">Electrical time constant L/R</th><td class="value" id="tau-e-value">â€”</td></tr>
+                <tr><th scope="row">Mechanical time constant J/b</th><td class="value" id="tau-m-value">â€”</td></tr>
+                <tr><th scope="row">Steady speed</th><td class="value" id="steady-value">â€”</td></tr>
+                <tr><th scope="row">Tachometer output</th><td class="value" id="tach-value">â€”</td></tr>
+                <tr><th scope="row">Simulated speed at the end</th><td class="value" id="final-speed-value">â€”</td></tr>
               </tbody>
             </table>
             <p class="small">The voltage and load torque are steps from rest. The simulation is an illustrative finite-step model, not a measurement.</p>
@@ -188,7 +188,7 @@
               <li>Inductance affects the current and speed transient, not the steady speed.</li>
               <li>Load torque opposes positive speed and lowers the steady speed.</li>
               <li>L/R and J/b are different time scales; the coupled model is described by both.</li>
-              <li>The tachometer gives v_tach = K_s ω; K_s changes the measurement scaling, not the speed.</li>
+              <li>The tachometer gives v_tach = K_s Ï‰; K_s changes the measurement scaling, not the speed.</li>
               <li>The model omits magnetic saturation, thermal drift, commutation, sensor noise, and a controller.</li>
             </ul>
           </section>
@@ -198,11 +198,11 @@
           <summary>How this motor model works</summary>
           <p>
             The electrical equation is
-            <strong>L di/dt + R i + K_e ω = v</strong>. The mechanical equation is
-            <strong>J dω/dt + b ω = K_t i − T_L</strong>. Under zero initial
+            <strong>L di/dt + R i + K_e Ï‰ = v</strong>. The mechanical equation is
+            <strong>J dÏ‰/dt + b Ï‰ = K_t i âˆ’ T_L</strong>. Under zero initial
             conditions, eliminating current gives
-            <strong>Ω/V = K_t/D(s)</strong> and
-            <strong>Ω/T_L = −(Ls + R)/D(s)</strong>, where
+            <strong>Î©/V = K_t/D(s)</strong> and
+            <strong>Î©/T_L = âˆ’(Ls + R)/D(s)</strong>, where
             <strong>D(s) = (Ls+R)(Js+b) + K_t K_e</strong>.
           </p>
           <p class="small">
@@ -215,14 +215,14 @@
         </details>
 
         <p class="note quiet">
-          The static Figure 7.2 and the chapter's derivation remain the main route.
+          The static Figure 7.3 and the chapter's derivation remain the main route.
           This experiment varies the motor parameters and load and compares the
           transfer functions with a finite-step simulation.
         </p>
       </main>
 
       <footer class="lab-footer">
-        <p>Chapter 7 · Figure 7.2 experiment · offline, deterministic, no AI. Illustrative electromechanical model, not a controller design.</p>
+        <p>Chapter 7 Â· Figure 7.3 experiment Â· offline, deterministic, no AI. Illustrative electromechanical model, not a controller design.</p>
       </footer>
     </div>
     <script src="../shared/lab-ui.js"></script>
@@ -230,3 +230,4 @@
     <script src="app.js"></script>
   </body>
 </html>
+

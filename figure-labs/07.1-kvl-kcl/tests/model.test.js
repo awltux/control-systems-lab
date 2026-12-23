@@ -16,14 +16,15 @@ function closeTo(actual, expected, digits) {
   assert.ok(Math.abs(actual - expected) <= tolerance, `expected ${actual} near ${expected}`);
 }
 
-test("the RLC model identifies Figure 7.1 and exports the required API", () => {
+test("the KVL/KCL model identifies Figure 7.1 and exports the required API", () => {
   assert.equal(model.MODEL_ID, "fig-7.1");
   assert.equal(model.VERSION, "0.1.0");
-  assert.equal(model.TITLE, "Series RLC network");
+  assert.equal(model.TITLE, "KVL and KCL");
   assert.deepEqual(model.DEFAULTS, {
-    resistanceOhm: 2,
-    inductanceH: 0.5,
-    capacitanceF: 0.01,
+    sourceVoltageV: 12,
+    seriesResistanceOhm: 2,
+    branch2ResistanceOhm: 4,
+    branch3ResistanceOhm: 4,
   });
   assert.equal(typeof model.normalizeSettings, "function");
   assert.equal(typeof model.analyze, "function");
@@ -31,44 +32,65 @@ test("the RLC model identifies Figure 7.1 and exports the required API", () => {
   assert.equal(Object.isFrozen(model.PRESETS), true);
 });
 
-test("the default RLC transfer function and DC gain match the figure", () => {
+test("the default network satisfies KCL and both loop KVL equations", () => {
   const result = model.analyze(model.DEFAULTS);
 
-  assert.equal(result.transferFunction, "1 / (0.0050 s² + 0.0200 s + 1)");
-  assert.equal(result.dcGain, 1);
-  assert.equal(result.samples.length, 5001);
-  assert.equal(result.finalSample.time, 10);
-  assert.equal(result.checks.twoStorageElements, true);
-  assert.equal(result.checks.finiteZeroCount, 0);
-  closeTo(result.finalSample.capacitorV, 1, 2);
+  closeTo(result.parallelResistanceOhm, 2, 9);
+  closeTo(result.totalResistanceOhm, 4, 9);
+  closeTo(result.nodeVoltageV, 6, 9);
+  closeTo(result.branchCurrentsA.i1, 3, 9);
+  closeTo(result.branchCurrentsA.i2, 1.5, 9);
+  closeTo(result.branchCurrentsA.i3, 1.5, 9);
+  closeTo(result.kclResidual, 0, 9);
+  closeTo(result.kvl1Residual, 0, 9);
+  closeTo(result.kvl2Residual, 0, 9);
+  closeTo(result.kvlOuterResidual, 0, 9);
+  assert.equal(result.checks.kclBalanced, true);
+  assert.equal(result.checks.kvl1Balanced, true);
+  assert.equal(result.checks.kvl2Balanced, true);
+  assert.equal(result.checks.outerLoopBalanced, true);
 });
 
-test("all presets are valid and produce a finite capacitor-voltage trajectory", () => {
+test("changing one branch changes the currents while KCL and KVL remain balanced", () => {
+  const result = model.analyze({ ...model.DEFAULTS, branch2ResistanceOhm: 2, branch3ResistanceOhm: 8 });
+
+  assert.ok(result.branchCurrentsA.i2 > result.branchCurrentsA.i3);
+  closeTo(result.kclResidual, 0, 9);
+  closeTo(result.kvl1Residual, 0, 9);
+  closeTo(result.kvl2Residual, 0, 9);
+  closeTo(result.kvlOuterResidual, 0, 9);
+});
+
+test("all presets are valid and keep the balances zero", () => {
   Object.keys(model.PRESETS).forEach(function (key) {
     const result = model.analyze(model.PRESETS[key].settings);
-    assert.equal(result.samples.length, 5001, key);
-    assert.ok(Number.isFinite(result.finalSample.capacitorV), key);
-    assert.ok(result.finalSample.capacitorV <= 1.2, key);
+    assert.ok(result.checks.kclBalanced, key);
+    assert.ok(result.checks.kvl1Balanced, key);
+    assert.ok(result.checks.kvl2Balanced, key);
+    assert.ok(result.checks.positiveCurrents, key);
   });
 });
 
 test("invalid or out-of-range settings are clamped or replaced", () => {
   const result = model.analyze({
-    resistanceOhm: 99,
-    inductanceH: -5,
-    capacitanceF: "bad",
+    sourceVoltageV: 99,
+    seriesResistanceOhm: -1,
+    branch2ResistanceOhm: "bad",
+    branch3ResistanceOhm: 0,
   });
 
-  assert.equal(result.resistanceOhm, model.LIMITS.resistanceOhm.max);
-  assert.equal(result.inductanceH, model.LIMITS.inductanceH.min);
-  assert.equal(result.capacitanceF, model.DEFAULTS.capacitanceF);
+  assert.equal(result.sourceVoltageV, model.LIMITS.sourceVoltageV.max);
+  assert.equal(result.seriesResistanceOhm, model.LIMITS.seriesResistanceOhm.min);
+  assert.equal(result.branch2ResistanceOhm, model.DEFAULTS.branch2ResistanceOhm);
+  assert.equal(result.branch3ResistanceOhm, model.LIMITS.branch3ResistanceOhm.min);
 });
 
 test("the model is deterministic and does not mutate its input", () => {
   const input = {
-    resistanceOhm: 5,
-    inductanceH: 0.8,
-    capacitanceF: 0.02,
+    sourceVoltageV: 18,
+    seriesResistanceOhm: 3,
+    branch2ResistanceOhm: 5,
+    branch3ResistanceOhm: 7,
   };
   const snapshot = JSON.stringify(input);
   const first = model.analyze(input);
@@ -76,7 +98,7 @@ test("the model is deterministic and does not mutate its input", () => {
 
   assert.deepEqual(first, second);
   assert.equal(JSON.stringify(input), snapshot);
-  assert.equal(Object.isFrozen(first.samples[0]), true);
+  assert.equal(Object.isFrozen(first.branchCurrentsA), true);
 });
 
 test("the page is offline and has no AI or network dependency", () => {
@@ -96,7 +118,7 @@ test("the page is offline and has no AI or network dependency", () => {
   assert.match(page, /<script src="app\.js"><\/script>/);
 });
 
-test("the page has labelled controls, readouts, and the shared pin", () => {
+test("the page has labelled controls, balance readouts, and the shared pin", () => {
   const page = read("../index.html");
   const app = read("../app.js");
 
@@ -110,12 +132,12 @@ test("the page has labelled controls, readouts, and the shared pin", () => {
   assert.match(app, /<title id="diagram-title">/);
   assert.match(app, /<desc id="diagram-desc">/);
   assert.match(app, /ui\.bindPin\(document\.getElementById\("pin-panel"\)/);
-  assert.match(page, /id="resistance"/);
-  assert.match(page, /id="inductance"/);
-  assert.match(page, /id="capacitance"/);
-  assert.match(page, /id="transfer-value"/);
-  assert.match(page, /id="dc-gain-value"/);
-  assert.match(page, /id="final-value"/);
+  ["source", "r1", "r2", "r3"].forEach(function (id) {
+    assert.match(page, new RegExp(`id="${id}"`));
+  });
+  ["node-value", "i1-value", "i2-value", "i3-value", "kcl-value", "kvl1-value", "kvl2-value", "outer-value"].forEach(function (id) {
+    assert.match(page, new RegExp(`id="${id}"`));
+  });
   assert.match(page, /id="reset"/);
   assert.match(page, /<noscript>/);
   Object.keys(model.PRESETS).forEach(function (key) {

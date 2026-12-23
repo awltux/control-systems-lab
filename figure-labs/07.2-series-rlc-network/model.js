@@ -1,5 +1,5 @@
-/*
- * Figure 7.1 experiment — Series RLC network
+﻿/*
+ * Figure 7.2 experiment â€” Series RLC network
  *
  * A deterministic series RLC circuit with the capacitor voltage as output.
  * This is an illustrative electrical-network model, not a controller design.
@@ -17,7 +17,7 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
 
-  const MODEL_ID = "fig-7.1";
+  const MODEL_ID = "fig-7.2";
   const VERSION = "0.1.0";
   const TITLE = "Series RLC network";
   const DURATION = 10;
@@ -38,18 +38,18 @@
 
   const PRESETS = Object.freeze({
     figure: Object.freeze({
-      label: "Figure 7.1",
-      description: "R = 2 Ω, L = 0.5 H, C = 0.01 F.",
+      label: "Figure 7.2",
+      description: "R = 2 Î©, L = 0.5 H, C = 0.01 F.",
       settings: DEFAULTS,
     }),
     lowResistance: Object.freeze({
       label: "Low resistance",
-      description: "R = 1 Ω; less resistance in the loop.",
+      description: "R = 1 Î©; less resistance in the loop.",
       settings: Object.freeze({ ...DEFAULTS, resistanceOhm: 1 }),
     }),
     highResistance: Object.freeze({
       label: "High resistance",
-      description: "R = 10 Ω; more resistance in the loop.",
+      description: "R = 10 Î©; more resistance in the loop.",
       settings: Object.freeze({ ...DEFAULTS, resistanceOhm: 10 }),
     }),
     largeCapacitance: Object.freeze({
@@ -124,7 +124,7 @@
     const finalSample = samples[samples.length - 1];
     const message =
       `Series RLC network with the capacitor voltage as output. ` +
-      `G(s) = 1/(${lc.toFixed(4)} s² + ${rc.toFixed(4)} s + 1). ` +
+      `G(s) = 1/(${lc.toFixed(4)} sÂ² + ${rc.toFixed(4)} s + 1). ` +
       `DC gain 1. For a 1 V step, the final capacitor voltage is 1 V. ` +
       `The finite-step simulation ends at ${finalSample.capacitorV.toFixed(4)} V. ` +
       "This is an illustrative electrical-network model, not a controller design.";
@@ -138,7 +138,7 @@
       inductanceH: L,
       capacitanceF: C,
       inputV: INPUT_V,
-      transferFunction: `1 / (${lc.toFixed(4)} s² + ${rc.toFixed(4)} s + 1)`,
+      transferFunction: `1 / (${lc.toFixed(4)} sÂ² + ${rc.toFixed(4)} s + 1)`,
       denominator: Object.freeze({
         lc: lc,
         rc: rc,
@@ -172,3 +172,5 @@
     analyze,
   });
 });
+
+
