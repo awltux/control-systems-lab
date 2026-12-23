@@ -107,7 +107,8 @@
       `z = ${result.real.toFixed(1)} + ${result.imag.toFixed(1)}j has magnitude ` +
       `${result.magnitude.toFixed(3)} and phase ${result.phaseText}. ` +
       `jz is ${result.jz.real.toFixed(1)} + ${result.jz.imag.toFixed(1)}j, ` +
-      "a 90° rotation with the same magnitude. " +
+      "a 90° rotation with the same magnitude; the right-angle square marks the " +
+      "corner between z and jz. " +
       `z̄ is ${result.conjugate.real.toFixed(1)} + ${result.conjugate.imag.toFixed(1)}j, ` +
       "the reflection across the real axis.";
   }
@@ -152,7 +153,8 @@
       `z = ${result.real.toFixed(1)} + ${result.imag.toFixed(1)}j. ` +
       `Dashed projections mark the real part a and imaginary part b. ` +
       `The vector has magnitude ${result.magnitude.toFixed(3)} and phase ` +
-      `${result.phaseText}. The rotated vector jz is ` +
+      `${result.phaseText}. A right-angle mark shows the 90-degree rotation ` +
+      `from z to jz. The rotated vector jz is ` +
       `${result.jz.real.toFixed(1)} + ${result.jz.imag.toFixed(1)}j. ` +
       `The conjugate z bar is ${result.conjugate.real.toFixed(1)} + ` +
       `${result.conjugate.imag.toFixed(1)}j, the reflection across the real axis.`;
@@ -262,6 +264,23 @@
           ),
         );
       }
+    }
+
+    if (result.magnitude > 0) {
+      const rightAngleRadius = 22;
+      const ux = Math.cos(angle);
+      const uy = Math.sin(angle);
+      const vx = -Math.sin(angle);
+      const vy = Math.cos(angle);
+      const p1x = centerX + rightAngleRadius * ux;
+      const p1y = centerY - rightAngleRadius * uy;
+      const p2x = centerX + rightAngleRadius * (ux + vx);
+      const p2y = centerY - rightAngleRadius * (uy + vy);
+      const p3x = centerX + rightAngleRadius * vx;
+      const p3y = centerY - rightAngleRadius * vy;
+      parts.push(
+        `<path class="right-angle-mark" d="M ${p1x.toFixed(2)} ${p1y.toFixed(2)} L ${p2x.toFixed(2)} ${p2y.toFixed(2)} L ${p3x.toFixed(2)} ${p3y.toFixed(2)}" fill="none" stroke="${COLORS.body}" stroke-width="1.4"/>`,
+      );
     }
 
     if (result.magnitude > 0) {

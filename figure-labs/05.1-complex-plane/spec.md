@@ -58,7 +58,8 @@ The pinned SVG shows the complex plane with the positive ends of the axes
 labelled **Re** (horizontal) and **Im** (vertical), arrowheads on those positive
 ends, and a **0** at the origin. It marks the dashed projections `a` and `b`,
 labels the vector length `|z|`, labels the phase arc `φ`, and shows the vectors
-`z`, `jz`, and `z̄`. A **Formula map** on the right repeats the rectangular,
+`z`, `jz`, and `z̄`. A small right-angle square at the origin marks the 90°
+rotation between `z` and `jz`. A **Formula map** on the right repeats the rectangular,
 magnitude, phase, polar, rotation, conjugate, and product relations against the
 same symbols. The caption and accessible description repeat the axis, formula,
 and key values. The live region announces the model summary. Controls are
@@ -76,7 +77,8 @@ axes, the origin, `jz`, the conjugate, presets, clamping, determinism/non-
 mutation, offline/no-network/no-storage/no-AI rules, labelled controls, the
 conjugate readout, the live region, the pin control, the SVG title/description,
 the Re/Im end labels with arrowheads and origin 0, the `a`/`b` projections,
-`|z|`, `φ`, the formula map, and no duplicate ids.
+`|z|`, `φ`, the right-angle mark between `z` and `jz`, the formula map, and no
+duplicate ids.
 
 ## Boundaries
 

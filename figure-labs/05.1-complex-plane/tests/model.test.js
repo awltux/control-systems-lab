@@ -155,6 +155,8 @@ test("the figure maps the complex-number formulas onto the plane", () => {
   assert.match(app, /svgText\(magnitudeLabelX, magnitudeLabelY, "\|z\|"/);
   assert.match(app, /"φ",/);
   assert.match(app, /"z̄"/);
+  assert.match(app, /class="right-angle-mark"/);
+  assert.match(app, /rightAngleRadius = 22/);
 });
 
 test("the page has labelled controls, readouts, and the shared pin", () => {
