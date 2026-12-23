@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta
+      name="description"
+      content="An offline interactive model for Figure 1.2: compare an open-loop timer with feedback, remove the thermometer, and check the three conditions for feedback."
+    >
+    <title>Experiment 1.2 — Open loop versus feedback</title>
+    <link rel="stylesheet" href="../shared/lab.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to the experiment</a>
+
+    <div class="lab-shell">
+      <header class="lab-hero">
+        <p class="eyebrow">Chapter 1 · Figure 1.2 experiment</p>
+        <h1>Open loop or feedback?</h1>
+        <p class="lede">
+          Change the lower loop, remove the thermometer, or switch the
+          controller to a timer. The arrows and the three-question check show
+          whether a measurement is actually part of the control action.
+        </p>
+        <div class="badge-row" aria-label="Experiment properties">
+          <span class="badge">Runs offline</span>
+          <span class="badge">No AI required</span>
+          <span class="badge">Concept model</span>
+        </div>
+      </header>
+
+      <main id="main" class="lab-main">
+        <noscript>
+          <p class="noscript">
+            This experiment needs JavaScript. It makes no network requests and
+            stores no data. The static figure in the book still works without it.
+          </p>
+        </noscript>
+
+        <div class="workspace-grid">
+          <aside class="panel controls-panel" aria-labelledby="controls-heading">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">Lower loop</p>
+                <h2 id="controls-heading">Change the loop</h2>
+              </div>
+            </div>
+
+            <p class="small">
+              The upper panel is a fixed open-loop reference. The controller and
+              thermometer controls change the lower panel; the disturbance
+              control changes the arrows in both panels.
+            </p>
+
+            <div class="field">
+              <span class="field-label">Controller</span>
+              <div class="segmented two-up" role="radiogroup" aria-label="Lower-loop controller">
+                <label>
+                  <input type="radio" name="controller" value="thermostat" checked>
+                  <span>Thermostat</span>
+                </label>
+                <label>
+                  <input type="radio" name="controller" value="timer">
+                  <span>Timer</span>
+                </label>
+              </div>
+              <p class="field-help">
+                A thermostat compares a measurement with a target. A timer
+                follows a schedule.
+              </p>
+            </div>
+
+            <div class="field">
+              <label class="check-row" for="thermometer-available">
+                <input id="thermometer-available" type="checkbox" checked>
+                <span>
+                  Thermometer available
+                  <small>A temperature measurement can be supplied to the controller.</small>
+                </span>
+              </label>
+              <label class="check-row" for="door-disturbance">
+                <input id="door-disturbance" type="checkbox" checked>
+                <span>
+                  Show a disturbance
+                  <small>Add an extra loss entering the greenhouse, such as wind or an open door.</small>
+                </span>
+              </label>
+            </div>
+
+            <div class="preset-grid" aria-label="Presets">
+              <button class="button preset-button" type="button" data-preset="figure">
+                <strong>Figure 1.2</strong>
+                <small>The two-panel book figure with feedback.</small>
+              </button>
+              <button class="button preset-button" type="button" data-preset="timer">
+                <strong>Use a timer</strong>
+                <small>Keep the thermometer, but let a schedule decide.</small>
+              </button>
+              <button class="button preset-button" type="button" data-preset="noThermometer">
+                <strong>Remove the thermometer</strong>
+                <small>The thermostat has no measurement to compare.</small>
+              </button>
+              <button class="button preset-button" type="button" data-preset="calm">
+                <strong>Door stays closed</strong>
+                <small>Remove the disturbance arrow.</small>
+              </button>
+            </div>
+
+            <div class="button-row">
+              <button id="reset" class="button button-primary" type="button">
+                Reset to Figure 1.2
+              </button>
+            </div>
+          </aside>
+
+          <div class="visual-column">
+            <section class="panel" aria-labelledby="diagram-heading">
+              <div class="panel-heading">
+                <div>
+                  <p class="section-kicker">Live signal path</p>
+                  <h2 id="diagram-heading">Two loops</h2>
+                </div>
+              </div>
+              <svg
+                id="diagram"
+                class="diagram"
+                viewBox="0 0 860 560"
+                role="img"
+                aria-labelledby="diagram-title diagram-desc"
+              ></svg>
+              <p id="diagram-caption" class="diagram-caption"></p>
+              <p id="live-summary" class="visually-hidden" aria-live="polite"></p>
+            </section>
+
+            <section class="panel" aria-labelledby="classification-heading">
+              <div class="panel-heading">
+                <div>
+                  <p class="section-kicker">Check the lower loop</p>
+                  <h2 id="classification-heading">Is it feedback?</h2>
+                </div>
+              </div>
+
+              <div class="status-box">
+                <span
+                  id="classification"
+                  class="status-badge"
+                  data-loop="feedback"
+                >Feedback loop</span>
+                <ul class="checklist">
+                  <li>
+                    <span>A measurement of the temperature is available</span>
+                    <span id="check-measured" class="check-value" data-value="yes">Yes</span>
+                  </li>
+                  <li>
+                    <span>The measurement is compared with a desired value</span>
+                    <span id="check-compared" class="check-value" data-value="yes">Yes</span>
+                  </li>
+                  <li>
+                    <span>The action changes because of that comparison</span>
+                    <span id="check-action" class="check-value" data-value="yes">Yes</span>
+                  </li>
+                </ul>
+                <p id="message" class="note quiet"></p>
+              </div>
+              <p class="small">
+                A thermostat without a thermometer is shown as incomplete, not
+                as a working open-loop schedule. A timer is open loop even if a
+                thermometer is present.
+              </p>
+            </section>
+
+            <section class="panel" aria-labelledby="notice-heading">
+              <h2 id="notice-heading">What to notice</h2>
+              <ul>
+                <li>A thermometer by itself does not make feedback. The measurement must be used.</li>
+                <li>A timer makes decisions, but those decisions ignore the temperature.</li>
+                <li>A thermostat with no measurement cannot compare; its loop is incomplete.</li>
+                <li>The disturbance affects the picture but does not change the information path.</li>
+              </ul>
+            </section>
+          </div>
+        </div>
+
+        <details class="details">
+          <summary>How this concept model works</summary>
+          <p>
+            The upper panel is a fixed open-loop schedule. The lower panel is
+            controlled by the settings. A thermostat is shown as feedback only
+            when a measurement reaches its comparison. Removing the measurement
+            removes the feedback path. A timer has no comparison path in the
+            first place.
+          </p>
+          <p class="small">
+            This page explains the information path; it does not simulate a
+            greenhouse's temperature. The live temperature chart is in the
+            Figure 1.1 experiment.
+          </p>
+        </details>
+
+        <p class="note quiet">
+          The top diagram is the fixed open-loop comparison. The bottom diagram
+          is the loop being changed. The role labels in the boxes are the
+          vocabulary from the chapter.
+        </p>
+      </main>
+
+      <footer class="lab-footer">
+        <p>
+          Chapter 1 · Figure 1.2 experiment · offline, deterministic, no AI.
+          The static figure and the chapter's text remain the main route.
+        </p>
+      </footer>
+    </div>
+
+    <script src="../shared/lab-ui.js"></script>
+    <script src="model.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

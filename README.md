@@ -4,7 +4,7 @@ This repository is the reader-facing companion for *Control Systems: From Beginn
 
 It is not the book manuscript, and its root `AGENTS.md` is written for the reader's AI mentor, not for book authors.
 
-The first pilot is **App 12.1 — First-Order Time Constant** for Chapter 12, “First-Order Dynamics.”
+The first practice pilot is **App 12.1 — First-Order Time Constant** for Chapter 12, “First-Order Dynamics.” Chapter 1 also has two linked figure experiments in [`figure-labs/`](figure-labs/).
 
 ## Quick start without AI
 
@@ -12,6 +12,13 @@ The first pilot is **App 12.1 — First-Order Time Constant** for Chapter 12, �
 2. In **Explore**, vary `K`, `τ`, `u`, and the observation time `t`. Watch the 63.2% point at `t = τ`, the final-value line, and the selected time marker.
 3. In **Practice**, choose a fixed variant, predict the output at the asked time, and check your answer. The response curve remains hidden until you submit.
 4. For a mentor session, use **Session data** to copy or download a JSON snapshot of the current settings and results.
+
+For Chapter 1, open the two optional experiments directly:
+
+- [Experiment 1.1 — Schedule versus thermostat](figure-labs/01.1-schedule-vs-thermostat/index.html)
+- [Experiment 1.2 — Open loop versus feedback](figure-labs/01.2-open-vs-feedback/index.html)
+
+They need no AI, server, or network connection and are not scored practice items.
 
 ## Using the AI mentor
 
@@ -56,6 +63,7 @@ Run them from the repository root. The clean mentor profile defaults to loopback
 - [`AGENTS.md`](AGENTS.md) — reader-facing mentor instructions for DSH.
 - [`start-mentor.ps1`](start-mentor.ps1) — Windows launcher for a read-only mentor session.
 - [`mentor-readonly.patch.yml`](mentor-readonly.patch.yml) — the read-only permission overlay.
+- [`figure-labs/`](figure-labs/) — optional offline experiments linked from Chapter 1 figures; shared styles, models, specs, and tests.
 - [`apps/12.1-first-order-time-constant/`](apps/12.1-first-order-time-constant/) — pilot app, reference model, variants, tests, specification, mentor pack, and book prompts.
 - [`exports/example-session.json`](exports/example-session.json) — example of the data the app exports for a mentor.
 - [`package.json`](package.json) — test command only; the browser app has no package dependencies.
@@ -76,13 +84,14 @@ Node.js 20 or newer is recommended. No package installation is needed.
 npm test
 ```
 
-The suite verifies the closed-form model, the 63.2% point, the 95% time, scaling, prediction tolerance, the frozen variants, the absence of network or AI dependencies in the browser app, and the read-only mentor overlay.
+The suite verifies the closed-form model, the 63.2% point, the 95% time, scaling, prediction tolerance, the frozen variants, the absence of network or AI dependencies in the browser app, the Chapter 1 figure models, and the read-only mentor overlay.
 
 ## Boundaries of this pilot
 
 - The app models a **linear first-order step response with zero initial output**. It does not include noise, delay, saturation, nonlinearity, or a second time scale.
 - It is a teaching model, not a design for a real plant.
 - The practice variants are frozen publication artifacts. The app does not generate official variants at runtime.
+- The Chapter 1 figure labs are exploratory models of the illustrative figures, not measured greenhouse data and not scored practice items. Their assumptions are documented in each lab's `spec.md`.
 - The pilot is a technical and pedagogical starting point. The book's full chapter, answers, and additional practice material remain to be written.
 
 ## Rights

@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta
+      name="description"
+      content="An offline interactive model for Figure 1.1: compare a fixed heating schedule with a thermostat and change the heater, door loss and switching band."
+    >
+    <title>Experiment 1.1 — Schedule versus thermostat</title>
+    <link rel="stylesheet" href="../shared/lab.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to the experiment</a>
+
+    <div class="lab-shell">
+      <header class="lab-hero">
+        <p class="eyebrow">Chapter 1 · Figure 1.1 experiment</p>
+        <h1>Schedule versus thermostat</h1>
+        <p class="lede">
+          Change the heater, the door loss, and the thermostat band. Watch the
+          two temperature traces respond. The fixed schedule never reads the
+          thermometer; the thermostat uses it to switch the heater.
+        </p>
+        <div class="badge-row" aria-label="Experiment properties">
+          <span class="badge">Runs offline</span>
+          <span class="badge">No AI required</span>
+          <span class="badge">Illustrative model</span>
+        </div>
+      </header>
+
+      <main id="main" class="lab-main">
+        <noscript>
+          <p class="noscript">
+            This experiment needs JavaScript. It makes no network requests and
+            stores no data. The static figure in the book still works without it.
+          </p>
+        </noscript>
+
+        <div class="workspace-grid">
+          <aside class="panel controls-panel" aria-labelledby="controls-heading">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">Experiment</p>
+                <h2 id="controls-heading">Change the conditions</h2>
+              </div>
+            </div>
+
+            <div class="field">
+              <span class="field-label">Controllers to show</span>
+              <div class="segmented" role="radiogroup" aria-label="Controllers to show">
+                <label>
+                  <input type="radio" name="show-mode" value="both" checked>
+                  <span>Both</span>
+                </label>
+                <label>
+                  <input type="radio" name="show-mode" value="schedule">
+                  <span>Schedule</span>
+                </label>
+                <label>
+                  <input type="radio" name="show-mode" value="thermostat">
+                  <span>Thermostat</span>
+                </label>
+              </div>
+              <p class="field-help">Show one line at a time to compare them closely.</p>
+            </div>
+
+            <div class="field">
+              <div class="field-label">
+                <label for="heater-power">Heater power (kW)</label>
+                <output id="heater-power-value" for="heater-power">2.0</output>
+              </div>
+              <input
+                id="heater-power"
+                type="range"
+                min="0.6"
+                max="3.0"
+                step="0.1"
+                value="2.0"
+                aria-describedby="heater-power-help"
+              >
+              <p id="heater-power-help" class="field-help">
+                How much heat the heater can supply when it is on.
+              </p>
+            </div>
+
+            <div class="field">
+              <label class="check-row" for="door-open">
+                <input id="door-open" type="checkbox" checked>
+                <span>
+                  Door opens at 14:00 for one hour
+                  <small>An extra heat loss that the schedule does not anticipate.</small>
+                </span>
+              </label>
+            </div>
+
+            <div class="field">
+              <div class="field-label">
+                <label for="door-loss">Door/wind loss (kW)</label>
+                <output id="door-loss-value" for="door-loss">1.0</output>
+              </div>
+              <input
+                id="door-loss"
+                type="range"
+                min="0.0"
+                max="2.5"
+                step="0.1"
+                value="1.0"
+                aria-describedby="door-loss-help"
+              >
+              <p id="door-loss-help" class="field-help">
+                The extra loss during the one-hour door event. It only applies
+                when the door is open.
+              </p>
+            </div>
+
+            <details class="details">
+              <summary>More controls: thermostat switching band</summary>
+              <div class="field-row">
+                <div class="field">
+                  <div class="field-label">
+                    <label for="thermostat-on">Heater on below (°C)</label>
+                    <output id="thermostat-on-value" for="thermostat-on">19.0</output>
+                  </div>
+                  <input
+                    id="thermostat-on"
+                    type="range"
+                    min="16.5"
+                    max="20.5"
+                    step="0.1"
+                    value="19.0"
+                    aria-describedby="thermostat-band-help"
+                  >
+                </div>
+                <div class="field">
+                  <div class="field-label">
+                    <label for="thermostat-off">Heater off above (°C)</label>
+                    <output id="thermostat-off-value" for="thermostat-off">21.0</output>
+                  </div>
+                  <input
+                    id="thermostat-off"
+                    type="range"
+                    min="20.5"
+                    max="23.0"
+                    step="0.1"
+                    value="21.0"
+                    aria-describedby="thermostat-band-help"
+                  >
+                </div>
+              </div>
+              <p id="thermostat-band-help" class="field-help">
+                The gap keeps the heater from switching rapidly. The controller
+                will keep a half-degree gap if the sliders are too close.
+              </p>
+            </details>
+
+            <div class="preset-grid" aria-label="Presets">
+              <button class="button preset-button" type="button" data-preset="figure">
+                <strong>Figure 1.1</strong>
+                <small>The opening comparison with the door open.</small>
+              </button>
+              <button class="button preset-button" type="button" data-preset="closed">
+                <strong>Door stays closed</strong>
+                <small>Remove the unexpected disturbance.</small>
+              </button>
+              <button class="button preset-button" type="button" data-preset="smallHeater">
+                <strong>Heater too small</strong>
+                <small>Feedback calls for heat, but the heater has little authority.</small>
+              </button>
+              <button class="button preset-button" type="button" data-preset="severeDoor">
+                <strong>Severe door loss</strong>
+                <small>A larger loss than the default heater can replace.</small>
+              </button>
+            </div>
+
+            <div class="button-row">
+              <button id="reset" class="button button-primary" type="button">
+                Reset to Figure 1.1
+              </button>
+            </div>
+          </aside>
+
+          <div class="visual-column">
+            <section class="panel" aria-labelledby="chart-heading">
+              <div class="panel-heading">
+                <div>
+                  <p class="section-kicker">Live model</p>
+                  <h2 id="chart-heading">Greenhouse temperature</h2>
+                </div>
+              </div>
+
+              <div class="legend" id="legend">
+                <span class="legend-item" data-series="schedule">
+                  <span class="legend-line schedule" aria-hidden="true"></span>
+                  Fixed schedule (no temperature reading)
+                </span>
+                <span class="legend-item" data-series="thermostat">
+                  <span class="legend-line" aria-hidden="true"></span>
+                  Thermostat (uses the measured temperature)
+                </span>
+              </div>
+
+              <svg
+                id="chart"
+                class="chart"
+                viewBox="0 0 760 360"
+                role="img"
+                aria-labelledby="chart-title chart-desc"
+              ></svg>
+              <p id="chart-summary" class="chart-summary"></p>
+              <p id="live-summary" class="visually-hidden" aria-live="polite"></p>
+            </section>
+
+            <section class="panel" aria-labelledby="readout-heading">
+              <div class="panel-heading">
+                <div>
+                  <p class="section-kicker">What the model records</p>
+                  <h2 id="readout-heading">Response in numbers</h2>
+                </div>
+              </div>
+              <table class="readout-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Over 12:00–18:00</th>
+                    <th scope="col">Schedule</th>
+                    <th scope="col">Thermostat</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Lowest temperature (°C)</th>
+                    <td class="value" id="schedule-min">—</td>
+                    <td class="value" id="thermostat-min">—</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Minutes outside 18–22 °C</th>
+                    <td class="value" id="schedule-outside">—</td>
+                    <td class="value" id="thermostat-outside">—</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Heater on (minutes)</th>
+                    <td class="value" id="schedule-heater">—</td>
+                    <td class="value" id="thermostat-heater">—</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p class="small">
+                The picture is an illustrative model, not a measurement. The
+                schedule is fixed in this experiment; you can change the heater,
+                door loss, and thermostat switching band.
+              </p>
+            </section>
+
+            <section class="panel" aria-labelledby="notice-heading">
+              <h2 id="notice-heading">What to notice</h2>
+              <ul>
+                <li>The fixed schedule cannot see the door opening. Its temperature falls below the band.</li>
+                <li>The thermostat responds to the measured temperature. It does not measure the door.</li>
+                <li>Make the heater too small and feedback also fails. Feedback cannot create capacity.</li>
+                <li>With the door closed, both can stay in the band. A feedback loop is not always necessary.</li>
+              </ul>
+            </section>
+          </div>
+        </div>
+
+        <details class="details">
+          <summary>How this model works</summary>
+          <p>
+            The greenhouse is a single well-mixed air volume. Each minute, the
+            net heat from the heater and the fabric and door losses changes the
+            temperature. The fixed schedule runs the heater for 18 minutes in
+            every 60; the thermostat turns it on below its lower threshold and
+            off above its upper threshold.
+          </p>
+          <p class="small">
+            The constants are those of the illustrative model used for the
+            static figure: heat capacity 0.25 kWh/°C, fabric loss 0.04 kW/°C,
+            outside air 5 °C, and a one-hour 14:00–15:00 door event. The page
+            does not represent a specific greenhouse, sensor delay, heater
+            dynamics, or real measured data.
+          </p>
+        </details>
+
+        <p class="note quiet">
+          A feedback model can make a simple controller useful, and it can still
+          fail when the sensor, actuator, or target is wrong. Explore the
+          “little heater” and “severe door” presets to see the limit.
+        </p>
+      </main>
+
+      <footer class="lab-footer">
+        <p>
+          Chapter 1 · Figure 1.1 experiment · offline, deterministic, no AI.
+          The static figure and the chapter's text remain the main route.
+        </p>
+      </footer>
+    </div>
+
+    <script src="../shared/lab-ui.js"></script>
+    <script src="model.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

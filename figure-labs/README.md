@@ -1,0 +1,59 @@
+# Figure Labs — Linked Experiments for Book Figures
+
+These are small, static, offline experiments linked from figures in the book. They are exploratory models, not scored practice apps. Each one runs without AI, a network connection, a build step, or a package install.
+
+Open a page directly:
+
+- [Experiment 1.1 — Schedule versus thermostat](01.1-schedule-vs-thermostat/index.html)
+- [Experiment 1.2 — Open loop versus feedback](01.2-open-vs-feedback/index.html)
+
+## Purpose
+
+A reader who clicks a figure's experiment link can change the variables that matter in that figure and see the image update. The printed or static figure remains the primary resource; the experiment is an optional route to understanding it.
+
+These pages do not replace App 12.1 or the book's exercises. No official variants, scores, or answer keys are stored here.
+
+## Page structure
+
+Each figure lab has:
+
+```text
+figure-labs/NN.N-slug/
+  index.html       uses the shared stylesheet and the local scripts
+  model.js         deterministic logic, safe to run in Node or the browser
+  app.js           controls, SVG drawing, and live text
+  spec.md          controls, model, parity and accessibility notes
+  tests/model.test.js
+```
+
+The shared layer is deliberately small:
+
+- [`shared/lab.css`](shared/lab.css) holds the visual tokens and page layout.
+- [`shared/lab-ui.js`](shared/lab-ui.js) holds clamping, number formatting, debounced announcements and frame scheduling.
+
+No external libraries, fonts, images, modules or network resources are used.
+
+## Model and display rules
+
+- Each model reports its ID and version; the first Chapter 1 labs use `fig-1.1` and `fig-1.2`.
+- The Figure preset must reproduce the static figure's key reported behaviour. The page can show more detail than the static figure, but should not contradict it.
+- The page must work by opening `index.html` directly with `file://`.
+- A browser with JavaScript disabled sees a no-script message; the book's static figure is unaffected.
+- All controls have labels and visible outputs. Charts have text descriptions and readout tables; diagrams have textual status checks.
+- No page sends data anywhere and no page calls an AI service.
+
+## Adding a new figure lab
+
+1. Create `figure-labs/NN.N-slug/` with the files above.
+2. Put the figure's model and any assumptions in `spec.md`.
+3. Add the page path to the book's `figure-links.json` and add the visible experiment link to the book figure caption.
+4. Add the model test path to the learner workspace's `npm test` command.
+5. Check the default presets, controls, narrow layout and no-network behaviour.
+
+## Links, base URLs and QR codes
+
+The book-side registry is the source of truth for mapping a figure to its experiment. The public base URL is not set yet. Until it is, the book uses a path that works in the shared workspace. A later publication step should generate absolute URLs and QR codes from the registry and image files; the page IDs and directory layout must stay stable for those printed links.
+
+## AI mentor boundary
+
+The current pilot AI mentor covers App 12.1. These figure labs are optional concept experiments and do not yet have mentor packs. They remain fully usable without AI. If the experiment pattern is retained, the next step is to add a short mentor pack and a read-only state-sharing route for each page.
