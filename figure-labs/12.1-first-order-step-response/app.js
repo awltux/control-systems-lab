@@ -7,6 +7,10 @@
   const liveSummary = document.getElementById("live-summary");
   const viewInputs = Array.from(document.querySelectorAll('input[name="view"]'));
   const presetButtons = Array.from(document.querySelectorAll("[data-preset]"));
+  const absolutePresetButtons = presetButtons.filter(function (button) {
+    const preset = model.PRESETS[button.getAttribute("data-preset")];
+    return preset && preset.settings.view === "absolute";
+  });
   const rangeInputs = Array.from(document.querySelectorAll('input[type="range"]'));
   const flagInputs = Array.from(
     document.querySelectorAll(
@@ -30,7 +34,21 @@
     time95: document.getElementById("time-95"),
     pole: document.getElementById("pole"),
     caption: document.getElementById("diagram-caption"),
+    readoutNote: document.getElementById("readout-note"),
+    gainStepRow: document.getElementById("gain-step-row"),
+    tauField: document.getElementById("tau-field"),
+    markerField: document.getElementById("marker-field"),
   };
+
+  const absoluteOnlyRows = [
+    "row-final-change",
+    "row-marker-time",
+    "row-marker-output",
+    "row-time-95",
+    "row-pole",
+  ].map(function (id) {
+    return document.getElementById(id);
+  });
 
   function escapeXml(value) {
     return String(value).replace(/[&<>"']/g, function (character) {
@@ -109,6 +127,29 @@
     controls.pole.textContent = `${formatNumber(-1 / settings.tau, 3)} s⁻¹`;
   }
 
+  function setShown(element, shown) {
+    element.hidden = !shown;
+    element.style.display = shown ? "" : "none";
+  }
+
+  function writeView(settings) {
+    const normalised = settings.view === "normalised";
+
+    setShown(controls.gainStepRow, !normalised);
+    setShown(controls.tauField, !normalised);
+    absoluteOnlyRows.forEach(function (row) {
+      setShown(row, !normalised);
+    });
+
+    controls.markerField.style.gridColumn = normalised ? "1 / -1" : "";
+    absolutePresetButtons.forEach(function (button) {
+      setShown(button, !normalised);
+    });
+    controls.readoutNote.textContent = normalised
+      ? "Normalised view: only the fraction at the marker is shown. K, u and τ are hidden because the shape is independent of them."
+      : "Values refer to the change from the pre-step steady state, not to an absolute level. The final change is K·u.";
+  }
+
   function renderChart(result) {
     const settings = result.settings;
     const isNormalised = settings.view === "normalised";
@@ -124,12 +165,14 @@
     const finalChange = result.finalChange;
     const yMax = result.yMax;
 
-    function xForTauMultiple(multiple) {
-      return left + (multiple / 5) * plotWidth;
+    function xForTime(seconds) {
+      return left + (seconds / result.xMax) * plotWidth;
     }
 
-    function xForTime(seconds) {
-      return left + (seconds / (5 * tau)) * plotWidth;
+    function xForTauMultiple(multiple) {
+      return isNormalised
+        ? left + (multiple / 5) * plotWidth
+        : xForTime(multiple * tau);
     }
 
     function xForPoint(point) {
@@ -149,11 +192,16 @@
     const xTickLabels = [];
     const yTickLabels = [];
     for (let tick = 0; tick <= 5; tick += 1) {
-      const x = xForTauMultiple(tick);
+      const seconds = isNormalised
+        ? null
+        : (tick * result.xMax) / 5;
+      const x = isNormalised
+        ? xForTauMultiple(tick)
+        : xForTime(seconds);
       xTickLabels.push(
         `<line x1="${x.toFixed(2)}" y1="${top}" x2="${x.toFixed(2)}" y2="${bottom}" stroke="#e5ddcd" stroke-width="1"/>` +
           `<text x="${x.toFixed(2)}" y="${(bottom + 24).toFixed(2)}" text-anchor="middle" font-size="14" fill="#596371">` +
-          `${isNormalised ? String(tick) : formatNumber(tick * tau, 1)}` +
+          `${isNormalised ? String(tick) : formatNumber(seconds, 1)}` +
           "</text>",
       );
     }
@@ -227,7 +275,9 @@
     const title = isNormalised
       ? "Normalised first-order step response"
       : "First-order step response — absolute output";
-    const subtitle = `K = ${formatNumber(settings.K, 1)} · u = ${formatNumber(settings.u, 1)} · τ = ${formatNumber(tau, 1)} s · Ku = ${formatNumber(finalChange, 2)}`;
+    const subtitle = isNormalised
+      ? "Normalised shape: y/(K u) against t/τ."
+      : `K = ${formatNumber(settings.K, 1)} · u = ${formatNumber(settings.u, 1)} · τ = ${formatNumber(tau, 1)} s · Ku = ${formatNumber(finalChange, 2)} · fixed axes 0–${formatNumber(result.xMax, 0)} s × 0–${formatNumber(result.yMax, 1)}`;
 
     diagram.innerHTML =
       `<title id="diagram-title">${escapeXml(title)}</title>` +
@@ -256,10 +306,10 @@
   function writeCaption(result) {
     if (result.settings.view === "normalised") {
       controls.caption.textContent =
-        "Normalised view. K and u change the final change Ku but not this shape; τ changes the time scale.";
+        "Normalised view. K, u and τ are hidden because they do not change the shape; switch to Absolute to vary them.";
     } else {
       controls.caption.textContent =
-        "Absolute view. The height is Ku and the time axis is in seconds. Change K or u to change the height; change τ to change the timing.";
+        "Absolute view on fixed axes. K and u change the height; τ changes the timing. The axes do not rescale.";
     }
   }
 
@@ -267,6 +317,7 @@
     const settings = readSettings();
     const result = model.analyze(settings);
 
+    writeView(result.settings);
     writeReadouts(result);
     renderChart(result);
     writeCaption(result);

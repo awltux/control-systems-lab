@@ -26,10 +26,11 @@ modeled.
 
 - **View:** Normalised (`y/(Ku)` against `t/τ`) or Absolute (`y` against `t` in
   seconds).
-- **Steady-state gain K:** 0.5–2.5, step 0.1.
-- **Step size u:** 0.5–2.0, step 0.1.
-- **Time constant τ:** 1–8 s, step 0.5.
-- **Marker at t/τ:** 0–5, step 0.1. The absolute time is reported in s.
+- **Steady-state gain K:** 0.5–2.5, step 0.1. Shown only in Absolute.
+- **Step size u:** 0.5–2.0, step 0.1. Shown only in Absolute.
+- **Time constant τ:** 1–8 s, step 0.5. Shown only in Absolute.
+- **Marker at t/τ:** 0–5, step 0.1. Visible in both views; the absolute time is
+  reported in the Absolute view.
 - **Show:** initial tangent, final-change line, 63.2%/95% landmarks, and the
   current time marker.
 - **Presets:** Figure 12.1, App 12.1 example, Double K, Double u, and Slow
@@ -39,8 +40,14 @@ modeled.
   beneath it; the button becomes “Unpin image” and returns the plot to normal
   flow.
 
-All sliders update the live image and readouts immediately. The page does not
-score predictions or generate official exercises.
+All visible sliders update the live image and readouts immediately. In the
+Normalised view the K, u and τ fields are hidden, the plot subtitle does not
+print their values, and only the normalised fraction readout remains. Their
+absolute-value rows (final change, marker time, output at marker, 95% time and
+pole) are hidden until the Absolute view is selected. The absolute-only
+presets (App 12.1 example, Double K, Double u, and Slow process) are also
+hidden in Normalised; the Figure 12.1 preset and reset remain. The page does
+not score predictions or generate official exercises.
 
 ## Model
 
@@ -51,7 +58,11 @@ The model is the zero-initial first-order step response from App 12.1:
 The lab's model wrapper does not duplicate the calculation. It loads the App
 12.1 v0.1.0 UMD model and uses its `finalValue`, `fractionAtTime`, and
 `timeToFraction` functions. The normalised view uses
-`y/(Ku) = 1 - exp(-t/tau)`. The absolute view uses `y`.
+`y/(Ku) = 1 - exp(-t/tau)` and the axes `t/τ = 0…5`, `y/(Ku) = 0…1`. The
+absolute view uses `y` with fixed axes derived from the full control ranges:
+`t = 0…40 s` (five times the maximum τ) and `y = 0…5.0` (maximum K times
+maximum u). Changing K, u or τ therefore moves the curve inside a fixed frame
+rather than rescaling the frame.
 
 Constants:
 
@@ -65,7 +76,7 @@ convenient 95% reading; it also reports the exact 95% time.
 ## Model API
 
 The UMD module exports `MODEL_ID`, `VERSION`, `TITLE`, `SOURCE_APP`, `VIEWS`,
-`LIMITS`, `DEFAULTS`, `PRESETS`, `FRACTION_AT_TAU`,
+`LIMITS`, `DEFAULTS`, `ABSOLUTE_AXIS`, `PRESETS`, `FRACTION_AT_TAU`,
 `FRACTION_AT_THREE_TAU`, `TIME_95_MULTIPLE`, `normalizeSettings(input)`, and
 `analyze(input)`.
 
@@ -78,7 +89,8 @@ The UMD module exports `MODEL_ID`, `VERSION`, `TITLE`, `SOURCE_APP`, `VIEWS`,
 - `time95`;
 - `tangent` (`slope`, `endTime`, `endValue`);
 - 121 `curve` points with `tauMultiple`, `t`, `fraction`, and `value`;
-- `xMax`, `yMax` for the selected view;
+- `xMax`, `yMax` for the selected view: `5` and `1` in Normalised, and the
+  fixed `40` s and `5.0` output units in Absolute;
 - `message`.
 
 ## Presets
@@ -97,8 +109,9 @@ The static Figure 12.1 is the normalised curve with the final-change line, the
 initial tangent, and the 63.2% and 95% landmarks. The Figure 12.1 preset follows
 that same normalised view, parameters, line, tangent, and landmarks. The lab
 adds toggles and a current-time marker at `t = τ`; that marker is a lab control,
-not a mark in the static figure. The absolute view, the App 12.1 example preset,
-the double-height presets, and the pole readout are lab extensions.
+not a mark in the static figure. The absolute view, its fixed 0–40 s and 0–5.0
+axes, the App 12.1 example preset, the double-height presets, and the pole
+readout are lab extensions.
 
 The lab also links to App 12.1 for the scored practice tasks; it does not
 replace or alter that app.
@@ -134,7 +147,8 @@ node --test figure-labs/12.1-first-order-step-response/tests/model.test.js
 ```
 
 The tests cover the model identity and API, formula and landmark values,
-parity with App 12.1, normalised/absolute behaviour, K and u height scaling,
-τ timing scaling, exact and approximate 95% points, tangents, invalid-input
-fallbacks, presets, offline/no-network/no-storage/no-AI constraints, pinned
-image structure, and accessible controls.
+parity with App 12.1, normalised/absolute behaviour, fixed absolute axes across
+the full parameter range, K/u height scaling, τ timing scaling, exact and
+approximate 95% points, tangents, invalid-input fallbacks, presets, the hidden
+Normalised parameter controls and absolute readouts, offline/no-network/
+no-storage/no-AI constraints, pinned image structure, and accessible controls.

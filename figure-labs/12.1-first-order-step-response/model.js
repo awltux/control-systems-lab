@@ -61,6 +61,13 @@
     showMarker: true,
   });
 
+  // One fixed scale for every absolute response, based on the full slider
+  // ranges. The axes do not rescale when K, u, or tau changes.
+  const ABSOLUTE_AXIS = Object.freeze({
+    xMax: 5 * LIMITS.tau.max,
+    yMax: LIMITS.K.max * LIMITS.u.max,
+  });
+
   const PRESETS = Object.freeze({
     figure: Object.freeze({
       label: "Figure 12.1",
@@ -229,14 +236,14 @@
         endValue: finalChange,
       },
       curve,
-      xMax: view === "normalised" ? 5 : 5 * tau,
-      yMax: view === "normalised" ? 1 : finalChange,
+      xMax: view === "normalised" ? 5 : ABSOLUTE_AXIS.xMax,
+      yMax: view === "normalised" ? 1 : ABSOLUTE_AXIS.yMax,
       message:
         `At t = τ the response has covered 63.2% of the final change; at 3τ, 95.0%. ` +
         `The exact 95% time is ${TIME_95_MULTIPLE.toFixed(4)}τ. ` +
         (view === "normalised"
-          ? "In the normalised view, K and u change Ku but not this shape."
-          : `The absolute view has Ku = ${finalChange.toFixed(2)} and τ = ${tau.toFixed(1)} s.`),
+          ? "In the normalised view, K, u, and τ are hidden because they do not change the shape."
+          : `The absolute view uses fixed axes of 0–${ABSOLUTE_AXIS.xMax} s and 0–${ABSOLUTE_AXIS.yMax.toFixed(1)} output units, with Ku = ${finalChange.toFixed(2)} and τ = ${tau.toFixed(1)} s.`),
     };
   }
 
@@ -248,6 +255,7 @@
     VIEWS,
     LIMITS,
     DEFAULTS,
+    ABSOLUTE_AXIS,
     PRESETS,
     FRACTION_AT_TAU,
     FRACTION_AT_THREE_TAU,

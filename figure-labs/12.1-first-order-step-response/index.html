@@ -19,9 +19,10 @@
         <p class="eyebrow">Chapter 12 · Figure 12.1 experiment</p>
         <h1>The first-order step response</h1>
         <p class="lede">
-          Vary the gain K, the step u, and the time constant τ. Compare the
-          normalised shape with the absolute response, move the time marker,
-          and check where the initial tangent meets the final change. This is
+          Compare the normalised shape with the absolute response. In Absolute
+          view, vary the gain K, the step u, and the time constant τ; they are
+          hidden in Normalised. Move the time marker and check where the initial
+          tangent meets the final change. This is
           the same analytic model as App 12.1 v0.1.0, with a normalised view,
           landmarks, and an explicit time marker. Use “Pin image to top” to
           keep the plot in view while you adjust the controls.
@@ -93,11 +94,12 @@
                 </label>
               </div>
               <p id="view-help" class="field-help">
-                Normalised plots y/(K u) against t/τ. Absolute plots y against t.
+                Normalised plots y/(K u) against t/τ and hides K, u and τ.
+                Absolute plots y against t on fixed axes.
               </p>
             </div>
 
-            <div class="field-row">
+            <div class="field-row" id="gain-step-row">
               <div class="field">
                 <div class="field-label">
                   <label for="K">Steady-state gain K</label>
@@ -133,8 +135,8 @@
               </div>
             </div>
 
-            <div class="field-row">
-              <div class="field">
+            <div class="field-row" id="tau-marker-row">
+              <div class="field" id="tau-field">
                 <div class="field-label">
                   <label for="tau">Time constant τ (s)</label>
                   <output id="tau-value" for="tau">1.0</output>
@@ -151,7 +153,7 @@
                 <p id="tau-help" class="field-help">Time to cover 63.2% of the final change.</p>
               </div>
 
-              <div class="field">
+              <div class="field" id="marker-field">
                 <div class="field-label">
                   <label for="marker-tau">Marker at t/τ</label>
                   <output id="marker-tau-value" for="marker-tau">1.0</output>
@@ -165,7 +167,7 @@
                   value="1.0"
                   aria-describedby="marker-tau-help"
                 >
-                <p id="marker-tau-help" class="field-help">Move the marker; absolute time is shown in the readout.</p>
+                <p id="marker-tau-help" class="field-help">Move the marker; its absolute time is shown in the Absolute view.</p>
               </div>
             </div>
 
@@ -236,33 +238,33 @@
                 </tr>
               </thead>
               <tbody>
-                <tr>
+                <tr id="row-final-change">
                   <th scope="row">Final change K·u</th>
                   <td class="value" id="final-change">—</td>
                 </tr>
-                <tr>
+                <tr id="row-marker-time">
                   <th scope="row">Marker time</th>
                   <td class="value" id="marker-time">—</td>
                 </tr>
-                <tr>
+                <tr id="row-marker-output">
                   <th scope="row">Output at marker</th>
                   <td class="value" id="marker-output">—</td>
                 </tr>
-                <tr>
+                <tr id="row-marker-fraction">
                   <th scope="row">Fraction at marker</th>
                   <td class="value" id="marker-fraction">—</td>
                 </tr>
-                <tr>
+                <tr id="row-time-95">
                   <th scope="row">Time to 95% (≈3τ)</th>
                   <td class="value" id="time-95">—</td>
                 </tr>
-                <tr>
+                <tr id="row-pole">
                   <th scope="row">Pole</th>
                   <td class="value" id="pole">—</td>
                 </tr>
               </tbody>
             </table>
-            <p class="small">
+            <p id="readout-note" class="small">
               Values refer to the change from the pre-step steady state, not to
               an absolute level. The final change is K·u.
             </p>
@@ -274,7 +276,7 @@
               <li>K and u set the height of the final change. τ sets the timing.</li>
               <li>At t = τ the curve has covered 63.2%. At t = 3τ it has covered 95.0%.</li>
               <li>The initial tangent has slope K u / τ and meets the final-change line at t = τ.</li>
-              <li>Normalised view: K and u change the final value but not the curve. Absolute view shows that height directly.</li>
+              <li>Normalised view: the shape is independent of K, u and τ; switch to Absolute to vary them.</li>
               <li>Increase τ and the same shape takes longer; the final value does not move.</li>
             </ul>
           </section>

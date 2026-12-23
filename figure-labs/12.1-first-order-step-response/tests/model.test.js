@@ -96,17 +96,31 @@ test("τ changes timing but not the final change", () => {
   assert.equal(a.marker.time, 2);
 });
 
-test("the absolute view scales the axes and keeps the same numeric response", () => {
+test("the absolute view uses fixed full-range axes and keeps the same numeric response", () => {
   const normalised = model.analyze({ K: 2, u: 1.5, tau: 4, view: "normalised" });
   const absolute = model.analyze({ K: 2, u: 1.5, tau: 4, view: "absolute" });
 
   assert.equal(normalised.xMax, 5);
   assert.equal(normalised.yMax, 1);
-  assert.equal(absolute.xMax, 20);
-  assert.equal(absolute.yMax, 3);
+  assert.equal(absolute.xMax, 40);
+  assert.equal(absolute.yMax, 5);
+  assert.equal(absolute.xMax, model.ABSOLUTE_AXIS.xMax);
+  assert.equal(absolute.yMax, model.ABSOLUTE_AXIS.yMax);
   assert.equal(normalised.finalChange, absolute.finalChange);
   assert.equal(normalised.marker.value, absolute.marker.value);
   assert.equal(normalised.marker.fraction, absolute.marker.fraction);
+});
+
+test("the absolute axes do not rescale when K, u, or tau changes", () => {
+  const low = model.analyze({ K: 0.5, u: 0.5, tau: 1, view: "absolute" });
+  const high = model.analyze({ K: 2.5, u: 2.0, tau: 8, view: "absolute" });
+
+  assert.equal(low.xMax, 40);
+  assert.equal(low.yMax, 5);
+  assert.equal(high.xMax, low.xMax);
+  assert.equal(high.yMax, low.yMax);
+  assert.ok(high.finalChange > low.finalChange);
+  assert.ok(high.landmarks.tau.time > low.landmarks.tau.time);
 });
 
 test("the initial tangent reaches the final change at τ", () => {
@@ -227,6 +241,24 @@ test("every required control is visibly labelled", () => {
       assert.match(page, new RegExp(`for="${id}"`));
     },
   );
+});
+
+test("the normalised view hides K, u and tau and their absolute readouts", () => {
+  const page = read("../index.html");
+  const app = read("../app.js");
+
+  assert.match(page, /id="gain-step-row"/);
+  assert.match(page, /id="tau-field"/);
+  assert.match(page, /id="marker-field"/);
+  assert.match(page, /id="readout-note"/);
+  assert.match(page, /id="row-final-change"/);
+  assert.match(page, /id="row-marker-fraction"/);
+  assert.match(app, /setShown\(controls\.gainStepRow, !normalised\)/);
+  assert.match(app, /setShown\(controls\.tauField, !normalised\)/);
+  assert.match(app, /absoluteOnlyRows\.forEach/);
+  assert.match(app, /absolutePresetButtons\.forEach/);
+  assert.match(app, /preset\.settings\.view === "absolute"/);
+  assert.match(app, /Normalised view: only the fraction at the marker is shown/);
 });
 
 test("the required presets and reset are present", () => {
