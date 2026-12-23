@@ -23,8 +23,8 @@ test("the KVL/KCL model identifies Figure 7.1 and exports the required API", () 
   assert.deepEqual(model.DEFAULTS, {
     sourceVoltageV: 12,
     seriesResistanceOhm: 2,
-    branch2ResistanceOhm: 4,
-    branch3ResistanceOhm: 4,
+    branch2ResistanceOhm: 3,
+    branch3ResistanceOhm: 5,
   });
   assert.equal(typeof model.normalizeSettings, "function");
   assert.equal(typeof model.analyze, "function");
@@ -35,12 +35,12 @@ test("the KVL/KCL model identifies Figure 7.1 and exports the required API", () 
 test("the default network satisfies KCL and both loop KVL equations", () => {
   const result = model.analyze(model.DEFAULTS);
 
-  closeTo(result.parallelResistanceOhm, 2, 9);
-  closeTo(result.totalResistanceOhm, 4, 9);
-  closeTo(result.nodeVoltageV, 6, 9);
-  closeTo(result.branchCurrentsA.i1, 3, 9);
-  closeTo(result.branchCurrentsA.i2, 1.5, 9);
-  closeTo(result.branchCurrentsA.i3, 1.5, 9);
+  closeTo(result.parallelResistanceOhm, 1.875, 9);
+  closeTo(result.totalResistanceOhm, 3.875, 9);
+  closeTo(result.nodeVoltageV, 5.8064516129, 9);
+  closeTo(result.branchCurrentsA.i1, 3.0967741935, 9);
+  closeTo(result.branchCurrentsA.i2, 1.935483871, 9);
+  closeTo(result.branchCurrentsA.i3, 1.1612903226, 9);
   closeTo(result.kclResidual, 0, 9);
   closeTo(result.kvl1Residual, 0, 9);
   closeTo(result.kvl2Residual, 0, 9);

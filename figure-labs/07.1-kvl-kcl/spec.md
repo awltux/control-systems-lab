@@ -23,8 +23,8 @@ controller design or a hardware measurement.
 |---|---:|---:|---|
 | Source `Vs` | 1–24 V, step 1 | 12 | Ideal DC source. |
 | Series `R1` | 1–10 Ohm, step 1 | 2 | Feeds the shared node. |
-| Branch `R2` | 1–10 Ohm, step 1 | 4 | First parallel branch. |
-| Branch `R3` | 1–10 Ohm, step 1 | 4 | Second parallel branch. |
+| Branch `R2` | 1–10 Ohm, step 1 | 3 | First parallel branch. |
+| Branch `R3` | 1–10 Ohm, step 1 | 5 | Second parallel branch. |
 
 Presets: Figure 7.1, balanced branches, unequal branches, high series resistance,
 and low branch resistances. Reset returns to Figure 7.1.

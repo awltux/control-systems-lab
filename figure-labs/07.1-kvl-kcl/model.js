@@ -31,14 +31,14 @@
   const DEFAULTS = Object.freeze({
     sourceVoltageV: 12,
     seriesResistanceOhm: 2,
-    branch2ResistanceOhm: 4,
-    branch3ResistanceOhm: 4,
+    branch2ResistanceOhm: 3,
+    branch3ResistanceOhm: 5,
   });
 
   const PRESETS = Object.freeze({
     figure: Object.freeze({
       label: "Figure 7.1",
-      description: "12 V source, R1 = 2 Ω, R2 = 4 Ω, R3 = 4 Ω.",
+      description: "12 V source, R1 = 2 Ω, R2 = 3 Ω, R3 = 5 Ω.",
       settings: DEFAULTS,
     }),
     balancedBranches: Object.freeze({
@@ -58,8 +58,8 @@
     }),
     lowBranches: Object.freeze({
       label: "Low branch resistances",
-      description: "R2 = R3 = 2 Ω; larger branch currents.",
-      settings: Object.freeze({ ...DEFAULTS, branch2ResistanceOhm: 2, branch3ResistanceOhm: 2 }),
+      description: "R2 = 2 Ω and R3 = 3 Ω; larger branch currents.",
+      settings: Object.freeze({ ...DEFAULTS, branch2ResistanceOhm: 2, branch3ResistanceOhm: 3 }),
     }),
   });
 
