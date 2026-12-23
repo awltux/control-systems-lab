@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta
+      name="description"
+      content="An offline interactive experiment for Figure 4.1: a well-mixed tank with inflow and a linear leak, showing level, leak flow, net flow, rate, and equilibrium."
+    >
+    <title>Experiment 4.1 — Tank balance</title>
+    <link rel="stylesheet" href="../shared/lab.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to the experiment</a>
+
+    <div class="lab-shell">
+      <header class="lab-hero">
+        <p class="eyebrow">Chapter 4 · Figure 4.1 experiment</p>
+        <h1>Tank balance</h1>
+        <p class="lede">
+          A well-mixed tank has inflow q<sub>in</sub> and a leak
+          q<sub>out</sub> = k h. Change the tank area, inflow, leak
+          coefficient, or initial level, then move the time marker. The level,
+          leak, net flow, rate, and equilibrium update together. The model is
+          illustrative and finite-step; it is not a measurement or a controller.
+          Use “Pin image to top” to keep the tank and its response in view.
+        </p>
+        <div class="badge-row" aria-label="Experiment properties">
+          <span class="badge">Runs offline</span>
+          <span class="badge">No AI required</span>
+          <span class="badge">Illustrative model</span>
+        </div>
+      </header>
+
+      <main id="main" class="lab-main">
+        <noscript>
+          <p class="noscript">
+            This experiment needs JavaScript. It makes no network requests and
+            stores no data. The static Figure 4.1 in the book still works
+            without it.
+          </p>
+        </noscript>
+
+        <div class="experiment-layout">
+          <section class="panel pin-target" aria-labelledby="diagram-heading">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">Live balance view</p>
+                <h2 id="diagram-heading">The tank and its level</h2>
+              </div>
+              <button id="pin-image" class="pin-button" type="button" aria-pressed="false">Pin image to top</button>
+            </div>
+            <svg
+              id="diagram"
+              class="diagram"
+              viewBox="0 0 940 520"
+              font-family="Segoe UI, Arial, sans-serif"
+              role="img"
+              aria-labelledby="diagram-title diagram-desc"
+            ></svg>
+            <p id="diagram-caption" class="diagram-caption"></p>
+            <p id="live-summary" class="visually-hidden" aria-live="polite"></p>
+          </section>
+
+          <aside class="panel controls-panel" aria-labelledby="controls-heading">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">Tank balance</p>
+                <h2 id="controls-heading">Change the tank</h2>
+              </div>
+            </div>
+
+            <p class="small">
+              The model has one state, h. It assumes a linear leak
+              q<sub>out</sub> = k h, a constant area, and no overflow.
+            </p>
+
+            <div class="field-row">
+              <div class="field">
+                <div class="field-label">
+                  <label for="tank-area">Tank area A</label>
+                  <output id="tank-area-value" for="tank-area">2.0 m²</output>
+                </div>
+                <input
+                  id="tank-area"
+                  type="range"
+                  min="1.0"
+                  max="4.0"
+                  step="0.1"
+                  value="2.0"
+                  aria-describedby="tank-area-help"
+                >
+                <p id="tank-area-help" class="field-help">Cross-sectional area; changes the rate, not the equilibrium.</p>
+              </div>
+
+              <div class="field">
+                <div class="field-label">
+                  <label for="inflow">Inflow q<sub>in</sub></label>
+                  <output id="inflow-value" for="inflow">8.0 L/s</output>
+                </div>
+                <input
+                  id="inflow"
+                  type="range"
+                  min="0"
+                  max="16"
+                  step="0.5"
+                  value="8"
+                  aria-describedby="inflow-help"
+                >
+                <p id="inflow-help" class="field-help">Pump flow into the tank.</p>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <div class="field-label">
+                  <label for="leak">Leak coefficient k</label>
+                  <output id="leak-value" for="leak">0.020 m²/s</output>
+                </div>
+                <input
+                  id="leak"
+                  type="range"
+                  min="0.020"
+                  max="0.050"
+                  step="0.001"
+                  value="0.020"
+                  aria-describedby="leak-help"
+                >
+                <p id="leak-help" class="field-help">The leak flow is q<sub>out</sub> = k h.</p>
+              </div>
+
+              <div class="field">
+                <div class="field-label">
+                  <label for="initial-level">Initial level h<sub>0</sub></label>
+                  <output id="initial-level-value" for="initial-level">0.10 m</output>
+                </div>
+                <input
+                  id="initial-level"
+                  type="range"
+                  min="0"
+                  max="0.80"
+                  step="0.01"
+                  value="0.10"
+                  aria-describedby="initial-level-help"
+                >
+                <p id="initial-level-help" class="field-help">Where the run starts; compare it with equilibrium.</p>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-label">
+                <label for="marker-time">Time marker</label>
+                <output id="marker-time-value" for="marker-time">0 s</output>
+              </div>
+              <input
+                id="marker-time"
+                type="range"
+                min="0"
+                max="300"
+                step="1"
+                value="0"
+                aria-describedby="marker-time-help"
+              >
+              <p id="marker-time-help" class="field-help">Move the marker to inspect the level and rate at that time.</p>
+            </div>
+
+            <div class="preset-grid" aria-label="Presets">
+              <button class="button preset-button" type="button" data-preset="figure">
+                <strong>Figure 4.1</strong>
+                <small>The default tank and leak.</small>
+              </button>
+              <button class="button preset-button" type="button" data-preset="atEquilibrium">
+                <strong>At equilibrium</strong>
+                <small>Start at 0.40 m; the net rate is zero.</small>
+              </button>
+              <button class="button preset-button" type="button" data-preset="inflowOff">
+                <strong>Inflow off</strong>
+                <small>Drain a tank that starts at equilibrium.</small>
+              </button>
+              <button class="button preset-button" type="button" data-preset="highInflow">
+                <strong>High inflow</strong>
+                <small>14 L/s; equilibrium 0.70 m.</small>
+              </button>
+              <button class="button preset-button" type="button" data-preset="strongLeak">
+                <strong>Strong leak</strong>
+                <small>0.050 m²/s; equilibrium 0.16 m.</small>
+              </button>
+            </div>
+
+            <div class="button-row">
+              <button id="reset" class="button button-primary" type="button">
+                Reset to Figure 4.1
+              </button>
+            </div>
+          </aside>
+        </div>
+
+        <div class="results-grid">
+          <section class="panel" aria-labelledby="readout-heading">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">What the model records</p>
+                <h2 id="readout-heading">Balance at the marker</h2>
+              </div>
+            </div>
+            <table class="readout-table">
+              <thead>
+                <tr>
+                  <th scope="col">Quantity</th>
+                  <th scope="col">Value</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Level at marker</th>
+                  <td class="value" id="marker-level">—</td>
+                </tr>
+                <tr>
+                  <th scope="row">Leak flow at marker</th>
+                  <td class="value" id="marker-leak">—</td>
+                </tr>
+                <tr>
+                  <th scope="row">Net flow at marker</th>
+                  <td class="value" id="marker-net">—</td>
+                </tr>
+                <tr>
+                  <th scope="row">Rate at marker</th>
+                  <td class="value" id="marker-rate">—</td>
+                </tr>
+                <tr>
+                  <th scope="row">Equilibrium level h*</th>
+                  <td class="value" id="equilibrium-level">—</td>
+                </tr>
+              </tbody>
+            </table>
+            <p id="readout-note" class="small">
+              The rate is the slope of level against time. The equilibrium is
+              where the net flow is zero, not where both flows are zero.
+            </p>
+          </section>
+
+          <section class="panel" aria-labelledby="notice-heading">
+            <h2 id="notice-heading">What to notice</h2>
+            <ul>
+              <li>At the default start, the leak is 2 L/s and the net flow is 6 L/s.</li>
+              <li>Increasing the level increases the leak; the net flow and rate fall.</li>
+              <li>At equilibrium the inflow and leak are both nonzero but equal.</li>
+              <li>Tank area changes the rate, not the equilibrium level.</li>
+              <li>An initial level below equilibrium rises; above equilibrium, it falls.</li>
+            </ul>
+          </section>
+        </div>
+
+        <details class="details">
+          <summary>How this model works</summary>
+          <p>
+            The balance is
+            <strong>A dh/dt = q<sub>in</sub> − k h</strong>, or
+            <strong>dh/dt = (q<sub>in</sub> − k h)/A</strong>. The experiment
+            converts L/s to m³/s, then uses a 0.5 s finite step to update the
+            level. The equilibrium is <strong>h* = q<sub>in</sub>/k</strong>.
+          </p>
+          <p class="small">
+            The leak is a linear approximation. A real hole or valve may have a
+            flow that grows roughly with the square root of level. This page has
+            no sensor, noise, delay, overflow, or controller; it is an optional
+            figure lab, not a scored practice app or a measured tank.
+          </p>
+        </details>
+
+        <p class="note quiet">
+          The static Figure 4.1 and the chapter's balance remain the main route.
+          This experiment adds a time marker and lets you change the parameters.
+        </p>
+      </main>
+
+      <footer class="lab-footer">
+        <p>
+          Chapter 4 · Figure 4.1 experiment · offline, deterministic, no AI.
+          This is an illustrative tank model, not a measured installation.
+        </p>
+      </footer>
+    </div>
+
+    <script src="../shared/lab-ui.js"></script>
+    <script src="model.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
