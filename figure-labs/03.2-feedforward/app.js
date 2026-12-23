@@ -10,6 +10,9 @@
   const timeComparisonCaption = document.getElementById("time-comparison-caption");
   const timeCaption = document.getElementById("time-caption");
   const liveSummary = document.getElementById("live-summary");
+  const pinTarget = document.querySelector(".pin-target");
+  const tabButtons = Array.from(document.querySelectorAll('[role="tab"]'));
+  const tabPanels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
 
   const signInputs = Array.from(
     document.querySelectorAll('input[name="feedforwardSign"]'),
@@ -269,7 +272,7 @@
       `Topology only: ${pathText}. The door state is ${
         result.doorMeasured ? "measured" : "not measured"
       }; ${coverageText}. ${result.whatRemainsForFeedback} ` +
-      "The topology panel models no time; the separate time view below is illustrative.";
+      "The flow diagram models no time; the time graphs tab is illustrative.";
   }
 
   function renderDiagram(result) {
@@ -341,7 +344,7 @@
             : result.feedforwardSignReversed
               ? "on (reversed sign)"
               : "on (correct sign)"
-      } · Door: ${doorMeasured ? "measured" : "not measured"}. Topology check; separate time view below.`;
+      } · Door: ${doorMeasured ? "measured" : "not measured"}. Topology check; time graphs in the Time graphs tab.`;
 
     const description =
       "Static topology block diagram of the greenhouse example. " +
@@ -352,7 +355,7 @@
       feedforwardPart +
       " " +
       result.status +
-      " The controller is a block only in the topology; no controller gain or controller rule is chosen there. The topology panel models no time response; the separate time view is illustrative.";
+      " The controller is a block only in the topology; no controller gain or controller rule is chosen there. The flow diagram models no time response; the time graphs tab is illustrative.";
 
     const parts = [];
 
@@ -623,7 +626,7 @@
       svgText(
         24,
         547,
-        "Topology check only — the separate time view below is illustrative; no controller gain or rule is modeled here.",
+        "Topology check only — the time graphs tab is illustrative; no controller gain or rule is modeled here.",
         { fontSize: 12, fill: COLORS.muted },
       ),
       svgText(
@@ -1025,8 +1028,8 @@
       `correction is ${feedbackText}, feedforward correction is ` +
       `${feedforwardText}, and total heater power is ${final.heaterW.toFixed(1)} W. ` +
       "The door state measurement, error, corrections, and heater power are " +
-      "shown for the current topology. The time view is a fixed illustrative " +
-      "model, not a controller design.";
+      "shown for the current topology. The time graphs tab is a fixed " +
+      "illustrative model, not a controller design.";
   }
 
   function renderNow() {
@@ -1073,8 +1076,51 @@
     applyPreset("figure");
   });
 
-  ui.bindPin(document.getElementById("pin-image"), {
+  function activateTab(tab, moveFocus) {
+    tabButtons.forEach(function (candidate) {
+      const active = candidate === tab;
+      candidate.setAttribute("aria-selected", String(active));
+      candidate.tabIndex = active ? 0 : -1;
+    });
+    tabPanels.forEach(function (panel) {
+      panel.hidden = panel.id !== tab.getAttribute("aria-controls");
+    });
+    if (pinTarget) {
+      pinTarget.scrollTop = 0;
+    }
+    if (moveFocus) {
+      tab.focus();
+    }
+  }
+
+  tabButtons.forEach(function (tab, index) {
+    tab.addEventListener("click", function () {
+      activateTab(tab, false);
+    });
+    tab.addEventListener("keydown", function (event) {
+      let next = null;
+      if (event.key === "ArrowRight") {
+        next = tabButtons[(index + 1) % tabButtons.length];
+      } else if (event.key === "ArrowLeft") {
+        next = tabButtons[(index - 1 + tabButtons.length) % tabButtons.length];
+      } else if (event.key === "Home") {
+        next = tabButtons[0];
+      } else if (event.key === "End") {
+        next = tabButtons[tabButtons.length - 1];
+      }
+      if (next) {
+        event.preventDefault();
+        activateTab(next, true);
+      }
+    });
+  });
+
+  ui.bindPin(document.getElementById("pin-panel"), {
+    label: "Pin panel to top",
+    pinnedLabel: "Unpin panel",
     announcer: liveSummary,
+    pinnedAnnouncement: "Panel pinned to the top of the page.",
+    unpinnedAnnouncement: "Panel unpinned.",
   });
 
   writeSettings(model.DEFAULTS);

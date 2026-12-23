@@ -67,6 +67,9 @@
     const settings = options || {};
     const unpinnedLabel = settings.label || "Pin image to top";
     const pinnedLabel = settings.pinnedLabel || "Unpin image";
+    const pinnedAnnouncement =
+      settings.pinnedAnnouncement || "Image pinned to the top of the page.";
+    const unpinnedAnnouncement = settings.unpinnedAnnouncement || "Image unpinned.";
 
     button.addEventListener("click", function () {
       const pinned = button.getAttribute("aria-pressed") !== "true";
@@ -76,9 +79,7 @@
       if (settings.announcer) {
         announce(
           settings.announcer,
-          pinned
-            ? "Image pinned to the top of the page."
-            : "Image unpinned.",
+          pinned ? pinnedAnnouncement : unpinnedAnnouncement,
           0,
         );
       }

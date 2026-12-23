@@ -19,27 +19,26 @@
         <p class="eyebrow">Chapter 3 · Figure 3.2 experiment</p>
         <h1>Feedback and feedforward</h1>
         <p class="lede">
-          The upper panel is a static topology check of the Figure 3.2
-          greenhouse example. The temperature feedback loop runs from the
-          reference temperature through the comparator, controller,
-          actuator/heater, plant/greenhouse, and output temperature, with a
-          temperature sensor and measurement returning to the comparator. A
-          door opening is the load disturbance; a door-state sensor measures
-          the door state, and the feedforward model predicts the heat loss and
-          drives the actuator/plant input. The Figure 3.2 preset has feedback,
-          feedforward, the door measured, and the correct sign. Switch a path
-          or the sign to see active paths, coverage, and warnings. The separate
-          time view below uses a fixed, clearly labelled illustrative
-          greenhouse and controller so you can compare the configurations'
-          temperature, error, feedback correction, feedforward correction, door
-          measurement, and heater power. It is not a controller design. Use
-          “Pin image to top” to keep the topology in view while you change it.
+          The panel switches between a static <strong>Flow diagram</strong> and
+          illustrative <strong>Time graphs</strong>. The flow diagram is the
+          Figure 3.2 greenhouse topology: the temperature feedback loop runs from
+          the reference through the comparator, controller, actuator/heater,
+          plant/greenhouse, and output temperature, with a temperature sensor and
+          measurement returning to the comparator. A door opening is the load
+          disturbance; a door-state sensor measures it, and the feedforward model
+          predicts the heat loss and drives the actuator/plant input. Switch a
+          path or the sign to see active paths, coverage, and warnings. The time
+          graphs use a fixed, clearly labelled illustrative greenhouse and
+          controller to compare the configurations' temperature, error, feedback
+          correction, feedforward correction, door measurement, and heater power.
+          They are not a controller design. Use “Pin panel to top” to keep the
+          selected view in place while you change the controls and switch tabs.
         </p>
         <div class="badge-row" aria-label="Experiment properties">
           <span class="badge">Runs offline</span>
           <span class="badge">No AI required</span>
           <span class="badge">Topology check</span>
-          <span class="badge">Illustrative time view</span>
+          <span class="badge">Illustrative time graphs</span>
         </div>
       </header>
 
@@ -53,22 +52,87 @@
         </noscript>
 
         <div class="experiment-layout">
-          <section class="panel pin-target" aria-labelledby="diagram-heading">
+          <section class="panel pin-target pin-target-scroll" aria-labelledby="diagram-heading">
             <div class="panel-heading">
               <div>
-                <p class="section-kicker">Live topology view</p>
-                <h2 id="diagram-heading">The greenhouse paths</h2>
+                <p class="section-kicker">Live views</p>
+                <h2 id="diagram-heading">Flow diagram and time graphs</h2>
               </div>
-              <button id="pin-image" class="pin-button" type="button" aria-pressed="false">Pin image to top</button>
+              <button id="pin-panel" class="pin-button" type="button" aria-pressed="false">Pin panel to top</button>
             </div>
-            <svg
-              id="diagram"
-              class="diagram"
-              viewBox="0 0 900 600"
-              role="img"
-              aria-labelledby="diagram-title diagram-desc"
-            ></svg>
-            <p id="diagram-caption" class="diagram-caption"></p>
+
+            <div class="view-tabs" role="tablist" aria-label="Choose the flow diagram or the time graphs">
+              <button
+                id="tab-flow"
+                class="view-tab"
+                type="button"
+                role="tab"
+                aria-selected="true"
+                aria-controls="view-flow"
+                tabindex="0"
+              >Flow diagram</button>
+              <button
+                id="tab-time"
+                class="view-tab"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="view-time"
+                tabindex="-1"
+              >Time graphs</button>
+            </div>
+
+            <div
+              id="view-flow"
+              class="tab-panel"
+              role="tabpanel"
+              aria-labelledby="tab-flow"
+              tabindex="0"
+            >
+              <svg
+                id="diagram"
+                class="diagram"
+                viewBox="0 0 900 600"
+                role="img"
+                aria-labelledby="diagram-title diagram-desc"
+              ></svg>
+              <p id="diagram-caption" class="diagram-caption"></p>
+            </div>
+
+            <div
+              id="view-time"
+              class="tab-panel"
+              role="tabpanel"
+              aria-labelledby="tab-time"
+              tabindex="0"
+              hidden
+            >
+              <p class="small">
+                The upper graph compares the five topology presets. The lower
+                graph shows the selected configuration's measured door state,
+                error, feedback correction, feedforward correction, and total
+                heater power. The door opens at 20 s; the actual loss is 600 W,
+                while the feedforward model predicts 500 W. This is a fixed
+                illustrative comparison, not a controller design.
+              </p>
+              <svg
+                id="time-comparison"
+                class="diagram"
+                viewBox="0 0 900 400"
+                role="img"
+                aria-labelledby="time-comparison-title time-comparison-desc"
+              ></svg>
+              <p id="time-comparison-caption" class="diagram-caption"></p>
+              <svg
+                id="time-detail"
+                class="diagram"
+                viewBox="0 0 900 620"
+                role="img"
+                aria-labelledby="time-detail-title time-detail-desc"
+              ></svg>
+              <p id="time-caption" class="diagram-caption"></p>
+            </div>
+
             <p id="live-summary" class="visually-hidden" aria-live="polite"></p>
           </section>
 
@@ -83,7 +147,7 @@
             <p class="small">
               The greenhouse and its components are fixed. These controls
               switch the information paths and the feedforward sign in the
-              topology check. The separate time view uses a fixed illustrative
+              topology check. The time graphs tab uses a fixed illustrative
               plant and controller and does not choose a controller gain.
             </p>
 
@@ -232,45 +296,12 @@
             <p id="what-remains"></p>
             <p id="message" class="small"></p>
             <p class="note quiet">
-              The topology panel models no time. The separate time view below
-              is illustrative; it uses a fixed plant and controller and does
-              not claim a controller design.
+              The flow diagram models no time. The time graphs tab is
+              illustrative; it uses a fixed plant and controller and does not
+              claim a controller design.
             </p>
           </section>
         </div>
-
-        <section class="panel" aria-labelledby="time-heading">
-          <div class="panel-heading">
-            <div>
-              <p class="section-kicker">Illustrative time view</p>
-              <h2 id="time-heading">How the configurations affect the measurements</h2>
-            </div>
-          </div>
-          <p class="small">
-            The upper graph compares the five topology presets. The lower graph
-            shows the selected configuration's measured door state, error,
-            feedback correction, feedforward correction, and total heater
-            power. The door opens at 20 s; the actual loss is 600 W, while the
-            feedforward model predicts 500 W. This is a fixed illustrative
-            comparison, not a controller design.
-          </p>
-          <svg
-            id="time-comparison"
-            class="diagram"
-            viewBox="0 0 900 400"
-            role="img"
-            aria-labelledby="time-comparison-title time-comparison-desc"
-          ></svg>
-          <p id="time-comparison-caption" class="diagram-caption"></p>
-          <svg
-            id="time-detail"
-            class="diagram"
-            viewBox="0 0 900 620"
-            role="img"
-            aria-labelledby="time-detail-title time-detail-desc"
-          ></svg>
-          <p id="time-caption" class="diagram-caption"></p>
-        </section>
 
         <section class="panel" aria-labelledby="notice-heading">
           <h2 id="notice-heading">What to notice</h2>
@@ -281,19 +312,19 @@
             <li>Feedforward alone covers the measured door opening but has no temperature measurement to correct other disturbances.</li>
             <li>If feedforward is on but the door state is not measured, the feedforward path has no input and is inactive. The page issues a warning.</li>
             <li>If the feedforward sign is reversed, the feedforward action adds to the door disturbance instead of opposing it. The page issues a warning.</li>
-            <li>The topology controller is a block only. The separate time view uses a fixed illustrative controller so the configurations can be compared; it is not a controller design.</li>
+            <li>The topology controller is a block only. The time graphs tab uses a fixed illustrative controller so the configurations can be compared; it is not a controller design.</li>
           </ul>
         </section>
 
         <details class="details">
-          <summary>How the topology check and time view work</summary>
+          <summary>How the flow diagram and time graphs work</summary>
           <p>
-            The topology panel's temperature feedback loop compares the
+            The flow diagram's temperature feedback loop compares the
             measured temperature with the reference. Its controller block,
             drive path, and greenhouse are shown, but that panel does not
             calculate a temperature or a time response. The controller there is
             a block only: no controller gain or controller rule is chosen.
-            The separate time view uses a fixed illustrative plant and
+            The time graphs tab uses a fixed illustrative plant and
             proportional controller to compare the topology presets.
           </p>
           <p>
@@ -319,17 +350,17 @@
             feedback, door-state feedforward, the door measured, and the
             correct feedforward sign. The feedback-only, feedforward-only,
             both-paths, door-not-measured, and reversed-sign presets are
-            topology comparisons. The topology panel adds no controller gain,
-            controller rule, or time response; the separate time view is the
+            topology comparisons. The flow diagram adds no controller gain,
+            controller rule, or time response; the time graphs tab is the
             illustrative comparison.
           </p>
         </details>
 
         <p class="note quiet">
-          The topology panel is static. The time view is illustrative and uses
-          a fixed plant, a fixed proportional controller, and an intentionally
-          imperfect feedforward model; it is not a controller design or a
-          measured greenhouse.
+          The flow diagram is static. The time graphs tab is illustrative and
+          uses a fixed plant, a fixed proportional controller, and an
+          intentionally imperfect feedforward model; it is not a controller
+          design or a measured greenhouse.
         </p>
       </main>
 

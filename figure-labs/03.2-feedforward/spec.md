@@ -7,7 +7,7 @@
 | Title | Feedback and feedforward |
 | Book figure | Chapter 3, Figure 3.2 |
 | Page | `figure-labs/03.2-feedforward/index.html` |
-| Model type | Static topology check plus a separate illustrative fixed-parameter time view |
+| Model type | Static topology check plus illustrative fixed-parameter time graphs in the same tabbed panel |
 
 ## Purpose
 
@@ -22,11 +22,11 @@ covered, what remains for feedback, and the warnings. The static topology is:
 - a door-state sensor measuring that disturbance; and
 - a feedforward block from the door state to the actuator/plant input.
 
-The topology panel is a check. It does not simulate a time response, choose a
-controller gain, or add a controller rule. A separate time view below it uses
-fixed illustrative greenhouse and controller parameters to compare the
-configurations and their measurements. That time view is a teaching comparison,
-not a controller design or a measured greenhouse.
+The flow diagram is a check. It does not simulate a time response, choose a
+controller gain, or add a controller rule. The same panel has a
+**Time graphs** tab that uses fixed illustrative greenhouse and controller
+parameters to compare the configurations and their measurements. Those graphs
+are a teaching comparison, not a controller design or a measured greenhouse.
 
 ## Controls
 
@@ -41,18 +41,22 @@ not a controller design or a measured greenhouse.
 - **Presets:** Figure 3.2, Feedback only, Feedforward only, Both paths, Door
   not measured, and Reversed sign.
 - **Reset:** returns to the Figure 3.2 preset.
-- **Pin image to top:** toggles a sticky live SVG while the controls scroll
-  beneath it. The button becomes “Unpin image”; the same SVG remains in view
-  with its pin control.
+- **Flow diagram / Time graphs tabs:** select which view is shown inside the
+  same panel. The flow diagram is the default. The time graphs tab contains both
+  graphs. The tabs are keyboard-operable and preserve the current model state.
+- **Pin panel to top:** toggles a sticky panel containing both tabs while the
+  controls scroll beneath it. The button becomes “Unpin panel”. When the pinned
+  panel is taller than the viewport, it becomes internally scrollable so the
+  lower graph and captions remain reachable.
 
 The page shows the active paths, the feedforward action and door coverage, the
 known door disturbance covered check, what remains for feedback, the warnings,
 a detailed status paragraph, a concise message, and a visible diagram caption.
 The checklist and warning text are the readouts; colour is never the only cue.
-The separate time view shows a five-configuration temperature comparison and
-the selected configuration's door measurement, error, feedback correction,
+The time graphs tab shows a five-configuration temperature comparison and the
+selected configuration's door measurement, error, feedback correction,
 feedforward correction, and total heater power. The topology controls also
-select the configuration shown in the time view.
+select the configuration shown in those graphs.
 
 ## State model
 
@@ -94,10 +98,11 @@ The Figure 3.2 preset has feedback on, feedforward on, the door measured, and
 the correct sign. The door disturbance is covered, and feedback remains the
 fallback for other disturbances and model error.
 
-## Illustrative time view
+## Illustrative time graphs
 
-The time view is a separate `time-model.js` UMD module. It uses the static
-model's normalized topology settings and fixed illustrative parameters:
+The **Time graphs** tab is driven by a separate `time-model.js` UMD module. It
+uses the static model's normalized topology settings and fixed illustrative
+parameters:
 
 | Parameter | Illustrative value |
 |---|---|
@@ -197,7 +202,7 @@ Additional result details:
 - `statusParts` separates `feedback`, `feedforward`, `door`, `coverage`,
   `remainingForFeedback`, and `topology`.
 - `warnings` is the ordered warning list described above.
-- `message` is the concise summary for the topology panel.
+- `message` is the concise summary for the flow-diagram view.
 
 The time UMD module (`fig-3.2-time`) exports `MODEL_ID`, `VERSION`, `TITLE`,
 `DURATION`, `DT`, `DOOR_OPEN_TIME`, `FIXED`, `COMPARISON_KEYS`,
@@ -249,23 +254,23 @@ feedforward block, with the feedforward path entering the actuator/plant
 input.
 
 The feedback-only, feedforward-only, both-paths, door-not-measured, and
-reversed-sign presets are topology comparisons. The static topology panel does
-not add a controller gain, a controller rule, or a time response. Showing the
-door opening as a disturbance and the feedforward block as driving the
+reversed-sign presets are topology comparisons. The static flow diagram does not
+add a controller gain, a controller rule, or a time response. Showing the door
+opening as a disturbance and the feedforward block as driving the
 actuator/plant input follows the static example; the reversed-sign and
-door-not-measured warnings make the information limits explicit. The separate
-time view uses a fixed illustrative controller and plant only for comparison; it
-does not change the topology panel's meaning or become a controller design.
+door-not-measured warnings make the information limits explicit. The time graphs
+tab uses a fixed illustrative controller and plant only for comparison; it does
+not change the flow diagram's meaning or become a controller design.
 
 ## Deliberate limitations
 
-- The topology panel is a static check, not a simulation. It does not calculate
+- The flow diagram is a static check, not a simulation. It does not calculate
   greenhouse temperature, actuator effort, settling time, overshoot, or any
   other time response.
-- The controller in the topology is a block only. The separate time view uses a
+- The controller in the flow diagram is a block only. The time graphs tab uses a
   fixed illustrative proportional controller; its gain is not a design
   recommendation.
-- The time view uses a linear lumped thermal model, ideal temperature sensing,
+- The time graphs tab uses a linear lumped thermal model, ideal temperature sensing,
   no actuator saturation or delay, and an intentionally imperfect feedforward
   model. It is not a real greenhouse or a controller design.
 - Feedforward can cover only the measured door disturbance and its model. Feedback
@@ -281,26 +286,33 @@ does not change the topology panel's meaning or become a controller design.
 ## Accessibility and offline behaviour
 
 - Feedback, feedforward, and door measurement are labelled checkboxes; the
-  feedforward sign is a native radio group; presets and reset are buttons.
+  feedforward sign is a native radio group; presets, tabs, and reset are buttons.
+- The **Flow diagram / Time graphs** tabs use `role="tablist"`,
+  `role="tab"`, `role="tabpanel"`, `aria-selected`, `aria-controls`, and
+  roving `tabindex`. Left/Right arrows move between tabs; Home/End jump to the
+  first/last tab. Selecting a tab preserves the current model state.
 - Every readout is text: active-path checks, coverage, what remains for
   feedback, warnings, a detailed status, and a concise message. The diagram
   uses text labels and path colours with distinct labels, so colour is not the
   only cue.
 - The live topology SVG has a `<title>`, a dynamic `<desc>`, text labels, and a
   visible caption. `#live-summary` is a debounced polite live region announcing
-  both the topology result and the time-view result.
+  both the topology result and the time-graph result.
 - The time graphs have their own `<title>` and dynamic `<desc>`, labelled
   axes, text legends, fixed axes, a marked door event, and a visible caption.
   Missing signals are labelled rather than drawn as zero.
 - The pin/unpin control is a keyboard-operable toggle with `aria-pressed` and
-  keeps the topology SVG in view. The time views remain below it.
+  keeps the tabbed panel in view. It is labelled “Pin panel to top” and becomes
+  “Unpin panel”; the shared helper announces the panel state. When the pinned
+  panel is taller than the viewport, it scrolls internally so both graphs remain
+  reachable.
 - The page uses the shared stylesheet and shared UI helper. It makes no
   network request, uses no remote fonts or scripts, stores nothing, and makes
   no AI call. It opens from `file://`.
 - Without JavaScript it shows a no-script notice; the static figure remains
   the fallback. The layout has no horizontal overflow at 320–390 CSS px.
-- The topology check remains a static information-path test; the time view is
-  an illustrative fixed-parameter comparison, not a controller design.
+- The topology check remains a static information-path test; the time graphs
+  tab is an illustrative fixed-parameter comparison, not a controller design.
 
 ## Tests
 
@@ -315,9 +327,10 @@ The tests cover the topology model identity, defaults, Figure preset, every
 preset, feedback-only, feedforward-only, both-paths, door-not-measured,
 reversed-sign, active-path and coverage logic, what remains for feedback,
 warnings, invalid booleans and signs, non-mutation, determinism, the absence of
-dynamic claims in the topology panel, and offline/no-network/no-storage/no-AI
+dynamic claims in the flow diagram, and offline/no-network/no-storage/no-AI
 rules. The time-model tests cover the fixed event time, configuration ordering,
 error and command signals, model-error residual, reversed action, blocked
 feedforward, no-path behavior, deterministic samples, and the no-controller-design
 boundary. Page tests cover labelled controls, readouts, the polite live region,
-the pin control, both SVG titles and descriptions, and no duplicate ids.
+the tablist/tabpanel markup and keyboard behaviour, the combined panel pin
+control, both SVG titles and descriptions, and no duplicate ids.

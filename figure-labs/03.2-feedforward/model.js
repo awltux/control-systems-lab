@@ -191,7 +191,7 @@
 
   function buildMessage(context) {
     const suffix =
-      " The topology panel is a check, not a time response; the separate time view is illustrative, and no controller gain is modeled in the topology.";
+      " The flow diagram is a check, not a time response; the time graphs tab is illustrative, and no controller gain is modeled in the flow diagram.";
 
     if (context.feedbackActive && context.feedforwardCorrectAction) {
       return (
@@ -404,7 +404,7 @@
     }
 
     const topologyPart =
-      "The topology panel is a check, not a dynamic simulation: it models no time response and no controller gain. The separate time view is illustrative.";
+      "The flow diagram is a check, not a dynamic simulation: it models no time response and no controller gain. The time graphs tab is illustrative.";
 
     const statusParts = {
       feedback: feedbackPart,

@@ -89,7 +89,7 @@ test("the topology model makes no dynamic or controller claim", () => {
   assert.equal(result.checks.newSteadyStateClaimed, false);
   assert.match(result.status, /not a dynamic simulation/i);
   assert.match(result.status, /no time response and no controller gain/i);
-  assert.match(result.message, /topology panel is a check, not a time response/i);
+  assert.match(result.message, /flow diagram is a check, not a time response/i);
 });
 
 test("the required presets are present with labels and complete settings", () => {
@@ -418,7 +418,7 @@ test("the page is offline, stores nothing, and makes no AI or network call", () 
   assert.match(page, /Runs offline/);
   assert.match(page, /No AI required/);
   assert.match(page, /Topology check/);
-  assert.match(page, /Illustrative time view/);
+  assert.match(page, /Illustrative time graphs/);
   assert.doesNotMatch(page, /https?:\/\//);
   assert.doesNotMatch(page, /<script[^>]+src=["']https?:/i);
   assert.doesNotMatch(page, /<link[^>]+href=["']https?:/i);
@@ -437,9 +437,10 @@ test("the page is offline, stores nothing, and makes no AI or network call", () 
 test("the page states the topology limits and the feedforward warnings", () => {
   const page = read("../index.html");
 
-  assert.match(page, /static topology check/i);
-  assert.match(page, /The topology panel models no time/i);
-  assert.match(page, /separate time view below\s+is illustrative/i);
+  assert.match(page, /static <strong>Flow diagram<\/strong>/);
+  assert.match(page, /Figure 3\.2 greenhouse topology/i);
+  assert.match(page, /The flow diagram models no time/i);
+  assert.match(page, /time graphs tab\s+is\s+illustrative/i);
   assert.match(page, /topology controller is a block only/i);
   assert.match(page, /no controller gain or controller rule is chosen/i);
   assert.match(page, /door state is not measured/i);
@@ -467,6 +468,55 @@ test("the page adds two accessible time graphs for the configurations", () => {
   assert.match(app, /renderTimeComparison\(timeResult, comparison\)/);
   assert.match(app, /renderTimeDetail\(timeResult\)/);
   assert.match(app, /writeTimeCaptions\(timeResult, comparison\)/);
+});
+
+test("the flow diagram and time graphs share one tabbed panel", () => {
+  const page = read("../index.html");
+  const app = read("../app.js");
+  const css = read("../../shared/lab.css");
+
+  assert.match(page, /class="view-tabs"[^>]*role="tablist"/);
+  assert.match(page, /id="tab-flow"[^>]*role="tab"[^>]*aria-selected="true"[^>]*aria-controls="view-flow"[^>]*tabindex="0"/s);
+  assert.match(page, /id="tab-time"[^>]*role="tab"[^>]*aria-selected="false"[^>]*aria-controls="view-time"[^>]*tabindex="-1"/s);
+  assert.match(page, /id="view-flow"[^>]*role="tabpanel"[^>]*aria-labelledby="tab-flow"/s);
+  assert.match(page, /id="view-time"[^>]*role="tabpanel"[^>]*aria-labelledby="tab-time"[^>]*tabindex="0"[^>]*hidden/s);
+  assert.match(page, />Flow diagram<\/button>/);
+  assert.match(page, />Time graphs<\/button>/);
+  assert.doesNotMatch(page, /id="time-heading"/);
+
+  const panelStart = page.indexOf('class="panel pin-target pin-target-scroll"');
+  const flowPanel = page.indexOf('id="view-flow"');
+  const timePanel = page.indexOf('id="view-time"');
+  const comparison = page.indexOf('id="time-comparison"');
+  const detail = page.indexOf('id="time-detail"');
+  const live = page.indexOf('id="live-summary"');
+  assert.ok(panelStart >= 0 && panelStart < flowPanel);
+  assert.ok(flowPanel < timePanel);
+  assert.ok(timePanel < comparison && comparison < detail && detail < live);
+
+  assert.match(app, /function activateTab\(tab, moveFocus\)/);
+  assert.match(app, /event\.key === "ArrowRight"/);
+  assert.match(app, /event\.key === "ArrowLeft"/);
+  assert.match(app, /event\.key === "Home"/);
+  assert.match(app, /event\.key === "End"/);
+  assert.match(app, /panel\.hidden = panel\.id !== tab\.getAttribute\("aria-controls"\)/);
+  assert.match(app, /pinTarget\.scrollTop = 0/);
+
+  assert.match(css, /\.view-tabs\s*\{/);
+  assert.match(css, /\.view-tab\[aria-selected="true"\]/);
+  assert.match(css, /\.is-pinned \.pin-target-scroll\s*\{[^}]*max-height/s);
+  assert.match(css, /\.is-pinned \.pin-target-scroll\s*\{[^}]*overflow-y:\s*auto/s);
+});
+
+test("the pin control labels and announces the combined panel", () => {
+  const page = read("../index.html");
+  const app = read("../app.js");
+
+  assert.match(page, /id="pin-panel"[^>]*>Pin panel to top<\/button>/);
+  assert.match(app, /label: "Pin panel to top"/);
+  assert.match(app, /pinnedLabel: "Unpin panel"/);
+  assert.match(app, /pinnedAnnouncement: "Panel pinned to the top of the page\."/);
+  assert.match(app, /unpinnedAnnouncement: "Panel unpinned\."/);
 });
 
 test("every control, preset, and reset is visibly labelled and present", () => {
@@ -550,11 +600,11 @@ test("the live image has a pin control, accessible title/description, and captio
   const page = read("../index.html");
   const app = read("../app.js");
 
-  assert.match(page, /id="pin-image"[^>]*aria-pressed="false"/);
-  assert.match(page, /class="panel pin-target"/);
+  assert.match(page, /id="pin-panel"[^>]*aria-pressed="false"/);
+  assert.match(page, /class="panel pin-target pin-target-scroll"/);
   assert.match(page, /class="panel controls-panel"/);
   assert.ok(
-    page.indexOf('class="panel pin-target"') <
+    page.indexOf('class="panel pin-target pin-target-scroll"') <
       page.indexOf('class="panel controls-panel"'),
   );
   assert.match(page, /id="diagram"[^>]*role="img"/);
@@ -562,7 +612,7 @@ test("the live image has a pin control, accessible title/description, and captio
   assert.match(page, /id="diagram-caption"/);
   assert.match(app, /<title id="diagram-title">/);
   assert.match(app, /<desc id="diagram-desc">/);
-  assert.match(app, /ui\.bindPin\(document\.getElementById\("pin-image"\)/);
+  assert.match(app, /ui\.bindPin\(document\.getElementById\("pin-panel"\)/);
   assert.match(app, /reference temperature/i);
   assert.match(app, /Comparator/);
   assert.match(app, /Controller/);
