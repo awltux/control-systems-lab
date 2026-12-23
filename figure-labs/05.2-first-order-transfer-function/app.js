@@ -151,7 +151,9 @@
       `DC gain ${result.dcGain.toFixed(3)} ${result.outputUnit}/${result.inputUnit}. ` +
       `In the ${result.view} view, the inverse-Laplace value at ${result.durationS.toFixed(2)} s ` +
       `is ${result.finalSample.analytic.toFixed(4)} ${result.outputUnit}, while the ` +
-      `direct simulation gives ${result.finalSample.direct.toFixed(4)} ${result.outputUnit}.`;
+      `direct simulation gives ${result.finalSample.direct.toFixed(4)} ${result.outputUnit}. ` +
+      `The time axis is fixed at ${result.axisDurationS.toFixed(2)} s for this mode, ` +
+      `so the plotted response window ends at ${result.durationS.toFixed(2)} s.`;
   }
 
   function renderDiagram(result) {
@@ -166,7 +168,7 @@
     const responseWidth = 440;
     const responseHeight = 330;
     const a = result.a;
-    const timeMax = result.durationS;
+    const timeMax = result.axisDurationS;
     const yMax =
       result.view === "step"
         ? Math.max(0.001, result.stepFinal * 1.12)
@@ -326,6 +328,9 @@
     parts.push(
       `<path d="${pathFor("analytic")}" fill="none" stroke="${COLORS.teal}" stroke-width="2.3"/>`,
       `<path d="${pathFor("direct")}" fill="none" stroke="${COLORS.coral}" stroke-width="1.6" stroke-dasharray="6 4"/>`,
+      result.durationS < timeMax - 1e-9
+        ? `<line x1="${xForTime(result.durationS).toFixed(2)}" y1="${responseTop}" x2="${xForTime(result.durationS).toFixed(2)}" y2="${responseTop + responseHeight}" stroke="${COLORS.muted}" stroke-width="1" stroke-dasharray="4 4"/>`
+        : "",
       svgText(responseLeft + responseWidth / 2, responseTop + responseHeight + 44, "Time t (s)", {
         fontSize: 12.5,
         anchor: "middle",

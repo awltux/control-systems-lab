@@ -46,6 +46,8 @@ test("the Figure 5.2 RC preset gives G(s) = 1/(s+1)", () => {
   closeTo(result.dcGain, 1, 9);
   closeTo(result.stepFinal, 1, 9);
   closeTo(result.impulsePeak, 1, 9);
+  assert.equal(result.axisDurationS, 5);
+  assert.equal(result.durationS, 5);
   assert.equal(result.samples.length, 401);
   assert.equal(result.samples[0].analytic, 0);
   assert.equal(result.samples[0].direct, 0);
@@ -62,6 +64,8 @@ test("the tank preset gives the Chapter 4 first-order transfer function", () => 
   closeTo(result.dcGain, 50, 9);
   closeTo(result.stepFinal, 0.5, 9);
   closeTo(result.impulsePeak, 0.5, 9);
+  assert.equal(result.axisDurationS, 1000);
+  assert.ok(result.durationS < result.axisDurationS);
   assert.equal(result.checks.zeroCount, 0);
   assert.equal(result.checks.strictlyProper, true);
 });
@@ -76,6 +80,8 @@ test("a faster RC pole has a shorter simulation but the same final step", () => 
   closeTo(medium.a, 4, 9);
   closeTo(medium.pole, -4, 9);
   assert.ok(fast.durationS < medium.durationS);
+  assert.equal(fast.axisDurationS, 5);
+  assert.equal(medium.axisDurationS, 5);
 });
 
 test("the impulse view starts at b and decays to zero", () => {

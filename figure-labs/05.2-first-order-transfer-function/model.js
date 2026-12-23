@@ -33,6 +33,10 @@
     tankAreaM2: Object.freeze({ min: 1, max: 4, step: 0.1 }),
     tankLeakM2PerS: Object.freeze({ min: 0.02, max: 0.05, step: 0.005 }),
   });
+  const RC_AXIS_DURATION_S =
+    5 * LIMITS.rcResistanceOhm.max * LIMITS.rcCapacitanceF.max;
+  const TANK_AXIS_DURATION_S =
+    (5 * LIMITS.tankAreaM2.max) / LIMITS.tankLeakM2PerS.min;
 
   const DEFAULTS = Object.freeze({
     mode: "rc",
@@ -155,6 +159,8 @@
     const settings = normalizeSettings(input);
     const model = modelFor(settings);
     const duration = 5 / model.a;
+    const axisDurationS =
+      settings.mode === "tank" ? TANK_AXIS_DURATION_S : RC_AXIS_DURATION_S;
     const dt = duration / 400;
     const samples = [];
     let direct = settings.view === "impulse" ? model.b : 0;
@@ -208,6 +214,7 @@
       view: settings.view,
       ...model,
       durationS: duration,
+      axisDurationS,
       stepS: dt,
       samples: Object.freeze(samples),
       finalSample,
