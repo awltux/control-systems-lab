@@ -158,11 +158,40 @@ h3 {
   padding-top: 22px;
 }
 
-.workspace-grid {
+.experiment-layout {
+  display: flex;
+  flex-direction: row-reverse;
+  gap: 22px;
+  align-items: flex-start;
+}
+
+.experiment-layout > .controls-panel {
+  flex: 0 0 340px;
+  max-width: 340px;
+}
+
+.experiment-layout > .pin-target {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.results-grid {
   display: grid;
-  grid-template-columns: minmax(270px, 340px) minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 22px;
   align-items: start;
+}
+
+.pin-target {
+  position: relative;
+  scroll-margin-top: 12px;
+}
+
+.is-pinned .pin-target {
+  position: sticky;
+  top: 12px;
+  z-index: 10;
+  box-shadow: 0 18px 46px rgba(31, 38, 45, 0.16);
 }
 
 .panel {
@@ -181,10 +210,35 @@ h3 {
 
 .panel-heading {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 16px;
   align-items: start;
   margin-bottom: 18px;
+}
+
+.pin-button {
+  flex: none;
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+.pin-button:hover {
+  border-color: var(--teal);
+  color: var(--teal-dark);
+}
+
+.pin-button[aria-pressed="true"] {
+  border-color: var(--teal-dark);
+  background: var(--teal-dark);
+  color: #fff;
 }
 
 .field {
@@ -592,7 +646,22 @@ input[type="range"] {
 }
 
 @media (max-width: 920px) {
-  .workspace-grid {
+  .experiment-layout {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .experiment-layout > .controls-panel {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: none;
+  }
+
+  .experiment-layout > .pin-target {
+    width: 100%;
+  }
+
+  .results-grid {
     grid-template-columns: 1fr;
   }
 }

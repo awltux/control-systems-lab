@@ -22,6 +22,7 @@ Let the reader vary the heater, the door loss, and the thermostat switching band
 - **More controls — Heater off above:** 20.5–23.0 °C, step 0.1. Default: 21.0 °C. The model keeps at least a 0.5 °C gap above the lower threshold.
 - **Presets:** Figure 1.1, Door stays closed, Heater too small, Severe door loss.
 - **Reset:** returns every control to the Figure 1.1 preset.
+- **Pin image to top:** toggles a sticky live chart. While pinned, the chart remains at the top of the viewport as the controls scroll beneath it; the button becomes “Unpin image” and returns the chart to normal flow.
 
 ## Model
 
@@ -57,6 +58,8 @@ The Figure 1.1 preset reproduces the key features of the static figure: the fixe
 - The SVG chart is an image with a title and a dynamic description; the same summary is available as ordinary text.
 - The readout table gives the numbers without requiring colour.
 - A debounced polite live region announces the main readout change.
+- The pin/unpin control is a keyboard-operable toggle with `aria-pressed`. The pinned image is the same live chart, not a copy, and the pin control stays visible with it.
+- On narrow screens the image appears before the controls; pinning keeps it at the top while the controls scroll underneath. The layout has no horizontal overflow at 320–390 CSS px.
 - No network calls, remote fonts, remote scripts, `fetch`, storage, or AI.
 - Without JavaScript the page shows a no-script notice; the book's static figure remains the fallback.
 
@@ -72,4 +75,4 @@ Run from the learner workspace root:
 node --test figure-labs/01.1-schedule-vs-thermostat/tests/model.test.js
 ```
 
-The tests check the Figure 1.1 preset, the door-closed case, the heater-capacity and severe-loss failures, clamping, switching-band ordering, schedule independence from thermostat thresholds, and offline/no-fetch constraints.
+The tests check the Figure 1.1 preset, the door-closed case, the heater-capacity and severe-loss failures, clamping, switching-band ordering, schedule independence from thermostat thresholds, the pin/sticky structure, and offline/no-fetch constraints.

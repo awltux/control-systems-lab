@@ -18,7 +18,7 @@ For Chapter 1, open the two optional experiments directly:
 - [Experiment 1.1 — Schedule versus thermostat](figure-labs/01.1-schedule-vs-thermostat/index.html)
 - [Experiment 1.2 — Open loop versus feedback](figure-labs/01.2-open-vs-feedback/index.html)
 
-They need no AI, server, or network connection and are not scored practice items.
+Both pages let you pin the live image to the top of the viewport while adjusting the controls. They need no AI, server, or network connection and are not scored practice items.
 
 ## Using the AI mentor
 
@@ -84,7 +84,7 @@ Node.js 20 or newer is recommended. No package installation is needed.
 npm test
 ```
 
-The suite verifies the closed-form model, the 63.2% point, the 95% time, scaling, prediction tolerance, the frozen variants, the absence of network or AI dependencies in the browser app, the Chapter 1 figure models, and the read-only mentor overlay.
+The suite verifies the closed-form model, the 63.2% point, the 95% time, scaling, prediction tolerance, the frozen variants, the absence of network or AI dependencies in the browser app, the Chapter 1 figure models and pinned-image structure, and the read-only mentor overlay.
 
 ## Boundaries of this pilot
 

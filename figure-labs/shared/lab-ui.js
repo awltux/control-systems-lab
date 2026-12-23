@@ -60,10 +60,36 @@
     };
   }
 
+  function bindPin(button, options) {
+    if (!button) {
+      return;
+    }
+    const settings = options || {};
+    const unpinnedLabel = settings.label || "Pin image to top";
+    const pinnedLabel = settings.pinnedLabel || "Unpin image";
+
+    button.addEventListener("click", function () {
+      const pinned = button.getAttribute("aria-pressed") !== "true";
+      button.setAttribute("aria-pressed", String(pinned));
+      button.textContent = pinned ? pinnedLabel : unpinnedLabel;
+      document.body.classList.toggle("is-pinned", pinned);
+      if (settings.announcer) {
+        announce(
+          settings.announcer,
+          pinned
+            ? "Image pinned to the top of the page."
+            : "Image unpinned.",
+          0,
+        );
+      }
+    });
+  }
+
   return Object.freeze({
     clamp,
     formatNumber,
     announce,
     scheduleFrame,
+    bindPin,
   });
 });

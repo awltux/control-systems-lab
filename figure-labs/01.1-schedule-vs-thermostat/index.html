@@ -21,7 +21,8 @@
         <p class="lede">
           Change the heater, the door loss, and the thermostat band. Watch the
           two temperature traces respond. The fixed schedule never reads the
-          thermometer; the thermostat uses it to switch the heater.
+          thermometer; the thermostat uses it to switch the heater. Use
+          “Pin image to top” to keep the chart in view while you adjust the controls.
         </p>
         <div class="badge-row" aria-label="Experiment properties">
           <span class="badge">Runs offline</span>
@@ -38,7 +39,38 @@
           </p>
         </noscript>
 
-        <div class="workspace-grid">
+        <div class="experiment-layout">
+          <section class="panel pin-target" aria-labelledby="chart-heading">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">Live model</p>
+                <h2 id="chart-heading">Greenhouse temperature</h2>
+              </div>
+              <button id="pin-image" class="pin-button" type="button" aria-pressed="false">Pin image to top</button>
+            </div>
+
+            <div class="legend" id="legend">
+              <span class="legend-item" data-series="schedule">
+                <span class="legend-line schedule" aria-hidden="true"></span>
+                Fixed schedule (no temperature reading)
+              </span>
+              <span class="legend-item" data-series="thermostat">
+                <span class="legend-line" aria-hidden="true"></span>
+                Thermostat (uses the measured temperature)
+              </span>
+            </div>
+
+            <svg
+              id="chart"
+              class="chart"
+              viewBox="0 0 760 360"
+              role="img"
+              aria-labelledby="chart-title chart-desc"
+            ></svg>
+            <p id="chart-summary" class="chart-summary"></p>
+            <p id="live-summary" class="visually-hidden" aria-live="polite"></p>
+          </section>
+
           <aside class="panel controls-panel" aria-labelledby="controls-heading">
             <div class="panel-heading">
               <div>
@@ -180,88 +212,58 @@
               </button>
             </div>
           </aside>
+        </div>
 
-          <div class="visual-column">
-            <section class="panel" aria-labelledby="chart-heading">
-              <div class="panel-heading">
-                <div>
-                  <p class="section-kicker">Live model</p>
-                  <h2 id="chart-heading">Greenhouse temperature</h2>
-                </div>
+        <div class="results-grid">
+          <section class="panel" aria-labelledby="readout-heading">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">What the model records</p>
+                <h2 id="readout-heading">Response in numbers</h2>
               </div>
+            </div>
+            <table class="readout-table">
+              <thead>
+                <tr>
+                  <th scope="col">Over 12:00–18:00</th>
+                  <th scope="col">Schedule</th>
+                  <th scope="col">Thermostat</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Lowest temperature (°C)</th>
+                  <td class="value" id="schedule-min">—</td>
+                  <td class="value" id="thermostat-min">—</td>
+                </tr>
+                <tr>
+                  <th scope="row">Minutes outside 18–22 °C</th>
+                  <td class="value" id="schedule-outside">—</td>
+                  <td class="value" id="thermostat-outside">—</td>
+                </tr>
+                <tr>
+                  <th scope="row">Heater on (minutes)</th>
+                  <td class="value" id="schedule-heater">—</td>
+                  <td class="value" id="thermostat-heater">—</td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="small">
+              The picture is an illustrative model, not a measurement. The
+              schedule is fixed in this experiment; you can change the heater,
+              door loss, and thermostat switching band.
+            </p>
+          </section>
 
-              <div class="legend" id="legend">
-                <span class="legend-item" data-series="schedule">
-                  <span class="legend-line schedule" aria-hidden="true"></span>
-                  Fixed schedule (no temperature reading)
-                </span>
-                <span class="legend-item" data-series="thermostat">
-                  <span class="legend-line" aria-hidden="true"></span>
-                  Thermostat (uses the measured temperature)
-                </span>
-              </div>
-
-              <svg
-                id="chart"
-                class="chart"
-                viewBox="0 0 760 360"
-                role="img"
-                aria-labelledby="chart-title chart-desc"
-              ></svg>
-              <p id="chart-summary" class="chart-summary"></p>
-              <p id="live-summary" class="visually-hidden" aria-live="polite"></p>
-            </section>
-
-            <section class="panel" aria-labelledby="readout-heading">
-              <div class="panel-heading">
-                <div>
-                  <p class="section-kicker">What the model records</p>
-                  <h2 id="readout-heading">Response in numbers</h2>
-                </div>
-              </div>
-              <table class="readout-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Over 12:00–18:00</th>
-                    <th scope="col">Schedule</th>
-                    <th scope="col">Thermostat</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <th scope="row">Lowest temperature (°C)</th>
-                    <td class="value" id="schedule-min">—</td>
-                    <td class="value" id="thermostat-min">—</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Minutes outside 18–22 °C</th>
-                    <td class="value" id="schedule-outside">—</td>
-                    <td class="value" id="thermostat-outside">—</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Heater on (minutes)</th>
-                    <td class="value" id="schedule-heater">—</td>
-                    <td class="value" id="thermostat-heater">—</td>
-                  </tr>
-                </tbody>
-              </table>
-              <p class="small">
-                The picture is an illustrative model, not a measurement. The
-                schedule is fixed in this experiment; you can change the heater,
-                door loss, and thermostat switching band.
-              </p>
-            </section>
-
-            <section class="panel" aria-labelledby="notice-heading">
-              <h2 id="notice-heading">What to notice</h2>
-              <ul>
-                <li>The fixed schedule cannot see the door opening. Its temperature falls below the band.</li>
-                <li>The thermostat responds to the measured temperature. It does not measure the door.</li>
-                <li>Make the heater too small and feedback also fails. Feedback cannot create capacity.</li>
-                <li>With the door closed, both can stay in the band. A feedback loop is not always necessary.</li>
-              </ul>
-            </section>
-          </div>
+          <section class="panel" aria-labelledby="notice-heading">
+            <h2 id="notice-heading">What to notice</h2>
+            <ul>
+              <li>The fixed schedule cannot see the door opening. Its temperature falls below the band.</li>
+              <li>The thermostat responds to the measured temperature. It does not measure the door.</li>
+              <li>Make the heater too small and feedback also fails. Feedback cannot create capacity.</li>
+              <li>With the door closed, both can stay in the band. A feedback loop is not always necessary.</li>
+            </ul>
+          </section>
         </div>
 
         <details class="details">

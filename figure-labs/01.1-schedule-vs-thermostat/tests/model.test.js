@@ -113,3 +113,13 @@ test("the page is offline and contains no external script or fetch dependency", 
   assert.doesNotMatch(page, /<link[^>]+href=["']https?:/i);
   assert.doesNotMatch(app, /\bfetch\s*\(|XMLHttpRequest|WebSocket/);
 });
+
+test("the live image has a pin control and can stick above the controls", () => {
+  const page = fs.readFileSync(path.resolve(__dirname, "../index.html"), "utf8");
+  const css = fs.readFileSync(path.resolve(__dirname, "../../shared/lab.css"), "utf8");
+
+  assert.match(page, /id="pin-image"[^>]*aria-pressed="false"/);
+  assert.match(page, /class="panel pin-target"/);
+  assert.ok(page.indexOf('class="panel pin-target"') < page.indexOf('class="panel controls-panel"'));
+  assert.match(css, /\.is-pinned\s+\.pin-target\s*\{[^}]*position:\s*sticky/s);
+});

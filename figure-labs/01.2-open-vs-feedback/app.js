@@ -298,5 +298,9 @@
     applySettings(model.DEFAULTS);
   });
 
+  ui.bindPin(document.getElementById("pin-image"), {
+    announcer: liveSummary,
+  });
+
   applySettings(model.DEFAULTS);
 })();

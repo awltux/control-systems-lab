@@ -21,7 +21,8 @@
         <p class="lede">
           Change the lower loop, remove the thermometer, or switch the
           controller to a timer. The arrows and the three-question check show
-          whether a measurement is actually part of the control action.
+          whether a measurement is actually part of the control action. Use
+          “Pin image to top” to keep the diagram in view while you adjust the controls.
         </p>
         <div class="badge-row" aria-label="Experiment properties">
           <span class="badge">Runs offline</span>
@@ -38,7 +39,26 @@
           </p>
         </noscript>
 
-        <div class="workspace-grid">
+        <div class="experiment-layout">
+          <section class="panel pin-target" aria-labelledby="diagram-heading">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">Live signal path</p>
+                <h2 id="diagram-heading">Two loops</h2>
+              </div>
+              <button id="pin-image" class="pin-button" type="button" aria-pressed="false">Pin image to top</button>
+            </div>
+            <svg
+              id="diagram"
+              class="diagram"
+              viewBox="0 0 860 560"
+              role="img"
+              aria-labelledby="diagram-title diagram-desc"
+            ></svg>
+            <p id="diagram-caption" class="diagram-caption"></p>
+            <p id="live-summary" class="visually-hidden" aria-live="polite"></p>
+          </section>
+
           <aside class="panel controls-panel" aria-labelledby="controls-heading">
             <div class="panel-heading">
               <div>
@@ -113,73 +133,55 @@
               </button>
             </div>
           </aside>
+        </div>
 
-          <div class="visual-column">
-            <section class="panel" aria-labelledby="diagram-heading">
-              <div class="panel-heading">
-                <div>
-                  <p class="section-kicker">Live signal path</p>
-                  <h2 id="diagram-heading">Two loops</h2>
-                </div>
+        <div class="results-grid">
+          <section class="panel" aria-labelledby="classification-heading">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">Check the lower loop</p>
+                <h2 id="classification-heading">Is it feedback?</h2>
               </div>
-              <svg
-                id="diagram"
-                class="diagram"
-                viewBox="0 0 860 560"
-                role="img"
-                aria-labelledby="diagram-title diagram-desc"
-              ></svg>
-              <p id="diagram-caption" class="diagram-caption"></p>
-              <p id="live-summary" class="visually-hidden" aria-live="polite"></p>
-            </section>
+            </div>
 
-            <section class="panel" aria-labelledby="classification-heading">
-              <div class="panel-heading">
-                <div>
-                  <p class="section-kicker">Check the lower loop</p>
-                  <h2 id="classification-heading">Is it feedback?</h2>
-                </div>
-              </div>
-
-              <div class="status-box">
-                <span
-                  id="classification"
-                  class="status-badge"
-                  data-loop="feedback"
-                >Feedback loop</span>
-                <ul class="checklist">
-                  <li>
-                    <span>A measurement of the temperature is available</span>
-                    <span id="check-measured" class="check-value" data-value="yes">Yes</span>
-                  </li>
-                  <li>
-                    <span>The measurement is compared with a desired value</span>
-                    <span id="check-compared" class="check-value" data-value="yes">Yes</span>
-                  </li>
-                  <li>
-                    <span>The action changes because of that comparison</span>
-                    <span id="check-action" class="check-value" data-value="yes">Yes</span>
-                  </li>
-                </ul>
-                <p id="message" class="note quiet"></p>
-              </div>
-              <p class="small">
-                A thermostat without a thermometer is shown as incomplete, not
-                as a working open-loop schedule. A timer is open loop even if a
-                thermometer is present.
-              </p>
-            </section>
-
-            <section class="panel" aria-labelledby="notice-heading">
-              <h2 id="notice-heading">What to notice</h2>
-              <ul>
-                <li>A thermometer by itself does not make feedback. The measurement must be used.</li>
-                <li>A timer makes decisions, but those decisions ignore the temperature.</li>
-                <li>A thermostat with no measurement cannot compare; its loop is incomplete.</li>
-                <li>The disturbance affects the picture but does not change the information path.</li>
+            <div class="status-box">
+              <span
+                id="classification"
+                class="status-badge"
+                data-loop="feedback"
+              >Feedback loop</span>
+              <ul class="checklist">
+                <li>
+                  <span>A measurement of the temperature is available</span>
+                  <span id="check-measured" class="check-value" data-value="yes">Yes</span>
+                </li>
+                <li>
+                  <span>The measurement is compared with a desired value</span>
+                  <span id="check-compared" class="check-value" data-value="yes">Yes</span>
+                </li>
+                <li>
+                  <span>The action changes because of that comparison</span>
+                  <span id="check-action" class="check-value" data-value="yes">Yes</span>
+                </li>
               </ul>
-            </section>
-          </div>
+              <p id="message" class="note quiet"></p>
+            </div>
+            <p class="small">
+              A thermostat without a thermometer is shown as incomplete, not
+              as a working open-loop schedule. A timer is open loop even if a
+              thermometer is present.
+            </p>
+          </section>
+
+          <section class="panel" aria-labelledby="notice-heading">
+            <h2 id="notice-heading">What to notice</h2>
+            <ul>
+              <li>A thermometer by itself does not make feedback. The measurement must be used.</li>
+              <li>A timer makes decisions, but those decisions ignore the temperature.</li>
+              <li>A thermostat with no measurement cannot compare; its loop is incomplete.</li>
+              <li>The disturbance affects the picture but does not change the information path.</li>
+            </ul>
+          </section>
         </div>
 
         <details class="details">

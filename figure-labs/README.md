@@ -37,6 +37,7 @@ No external libraries, fonts, images, modules or network resources are used.
 
 - Each model reports its ID and version; the first Chapter 1 labs use `fig-1.1` and `fig-1.2`.
 - The Figure preset must reproduce the static figure's key reported behaviour. The page can show more detail than the static figure, but should not contradict it.
+- Each live image must be pinnable to the top of the viewport while the controls scroll beneath it. The image itself and its pin/unpin control stay visible; on narrow screens the image is placed before the controls so pinning works in the same way.
 - The page must work by opening `index.html` directly with `file://`.
 - A browser with JavaScript disabled sees a no-script message; the book's static figure is unaffected.
 - All controls have labels and visible outputs. Charts have text descriptions and readout tables; diagrams have textual status checks.
@@ -48,7 +49,7 @@ No external libraries, fonts, images, modules or network resources are used.
 2. Put the figure's model and any assumptions in `spec.md`.
 3. Add the page path to the book's `figure-links.json` and add the visible experiment link to the book figure caption.
 4. Add the model test path to the learner workspace's `npm test` command.
-5. Check the default presets, controls, narrow layout and no-network behaviour.
+5. Check the default presets, controls, pinned-image layout, narrow layout and no-network behaviour.
 
 ## Links, base URLs and QR codes
 

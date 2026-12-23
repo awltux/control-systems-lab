@@ -19,6 +19,7 @@ Let the reader change the information path in Figure 1.2 and see whether the low
 - **Show a disturbance:** on/off. This changes the arrows in both panels but not the loop classification.
 - **Presets:** Figure 1.2, Use a timer, Remove the thermometer, Door stays closed.
 - **Reset:** returns all controls to the Figure 1.2 preset.
+- **Pin image to top:** toggles a sticky live diagram. While pinned, the diagram remains at the top of the viewport as the controls scroll beneath it; the button becomes “Unpin image” and returns the diagram to normal flow.
 
 The upper panel is a fixed open-loop schedule. The lower panel is the loop being changed.
 
@@ -48,6 +49,8 @@ The Figure 1.2 preset is thermostat + thermometer + disturbance. It reproduces t
 - The controller choice is a native radio group; the two other settings are labelled checkboxes.
 - The diagram carries a title and a dynamic textual description. The three-question list states every conclusion in text, so colour is not the only cue.
 - A debounced polite live region announces the lower-loop classification and check results.
+- The pin/unpin control is a keyboard-operable toggle with `aria-pressed`. The pinned image is the same live diagram, not a copy, and the pin control stays visible with it.
+- On narrow screens the image appears before the controls; pinning keeps it at the top while the controls scroll underneath. The layout has no horizontal overflow at 320–390 CSS px.
 - The page uses no network calls, remote fonts, remote scripts, `fetch`, storage, or AI.
 - Without JavaScript it shows a no-script notice; the book's static figure remains the fallback.
 
@@ -63,4 +66,4 @@ Run from the learner workspace root:
 node --test figure-labs/01.2-open-vs-feedback/tests/model.test.js
 ```
 
-The tests cover all four controller/thermometer combinations, the disturbance neutral case, validation fallbacks, and offline/no-fetch constraints.
+The tests cover all four controller/thermometer combinations, the disturbance neutral case, validation fallbacks, the pin/sticky structure, and offline/no-fetch constraints.
