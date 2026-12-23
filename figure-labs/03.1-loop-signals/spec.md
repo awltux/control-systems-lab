@@ -7,7 +7,7 @@
 | Title | The motor loop and its signals |
 | Book figure | Chapter 3, Figure 3.1 |
 | Page | `figure-labs/03.1-loop-signals/index.html` |
-| Model type | Signal snapshot, not a dynamic simulation |
+| Model type | Signal snapshot plus a separate illustrative fixed-parameter time view |
 
 ## Purpose
 
@@ -23,10 +23,13 @@ comparison units. The fixed example is:
 - drive actuator, motor/conveyor plant, load-torque disturbance entry, and
   tachometer noise entry.
 
-The page is a signal snapshot. It never simulates a time response, predicts
-that the controller has acted, or claims that the loop has reached a new
-steady state. The physical shortfall remains 100 rpm in every comparison
-mode and with every fault.
+The upper diagram is a signal snapshot and the static values remain fixed:
+actual speed 900 rpm and physical shortfall 100 rpm in every comparison mode
+and fault selection. A separate time view below it is an illustrative fixed-
+parameter closed-loop model. It starts from the same 900 rpm snapshot, uses a
+fixed controller and first-order motor, and injects the selected fault at
+t = 2.0 s. That time view is not a controller design and does not change the
+snapshot values.
 
 ## Controls
 
@@ -39,9 +42,13 @@ mode and with every fault.
 - **Presets:** Figure 3.1, Unity comparison, Open loop, Tachometer noise,
   Tachometer bias, Actuator bias, and Load disturbance.
 - **Reset:** returns to the Figure 3.1 preset.
-- **Pin image to top:** toggles a sticky live SVG while the controls scroll
-  beneath it. The button becomes “Unpin image”; the same SVG remains in view
-  with its pin control.
+- **Pin image to top:** toggles a sticky live SVG for the signal-snapshot
+  diagram while the controls scroll beneath it. The button becomes “Unpin
+  image”; the same SVG remains in view with its pin control. The separate time
+  view below is not pinned.
+
+All controls also update the time view. The time view is illustrative; it does
+not replace or change the snapshot values.
 
 The readout table shows reference speed, reference voltage, plant output
 (actual speed), tachometer output, measurement, error, control, actuator
@@ -85,11 +92,12 @@ measurement path with fixed magnitudes:
 | `tachometerBias` | Measurement | +0.5 V bias: output 9.5 V, 950 rpm equivalent, error 0.5 V / 50 rpm | Direct: the corrupted measurement reaches the controller, but it cannot be distinguished from a true speed change | +0.5 V illustrative bias |
 | `actuatorBias` | Actuator | Actual speed remains 900 rpm; bias is not measured | Indirect: only the resulting speed can be seen | Not specified |
 
-All fault modes keep the actual speed at 900 rpm and the physical shortfall
-at 100 rpm. In rpm mode, a corrupted tachometer measurement is converted back
-to its equivalent rpm for display (920 rpm for noise, 950 rpm for bias). A
-load disturbance and an actuator bias are entry points only; no magnitude or
-time response is invented for them.
+All fault modes keep the **snapshot** actual speed at 900 rpm and the physical
+shortfall at 100 rpm. In rpm mode, a corrupted tachometer measurement is
+converted back to its equivalent rpm for display (920 rpm for noise, 950 rpm
+for bias). In the static diagram, a load disturbance and an actuator bias are
+entry points only; the separate time view uses illustrative magnitudes for
+them.
 
 When the loop is open, the observability of every fault is `none`. Feedback
 can show the speed through the tachometer, but it cannot distinguish a true
@@ -97,9 +105,40 @@ shortfall from a tachometer corruption or an unmeasured plant/actuator fault.
 The status text states what the controller sees, what is physical, where the
 selected fault enters, and what feedback can and cannot distinguish.
 
+## Illustrative time view
+
+The time view is a separate `time-model.js` UMD module. It uses the static
+model's normalized settings and a fixed illustrative loop:
+
+| Parameter | Illustrative value |
+|---|---|
+| Initial speed | 900 rpm |
+| Reference | 1000 rpm / 10.0 V |
+| Controller drive offset | 20 V |
+| Feedback gain | 0.5 V/V in the Volts comparison; 0.005 V/rpm in the RPM comparison |
+| Motor gain | 50 rpm/V |
+| Motor time constant | 0.8 s |
+| Load disturbance step | 50 rpm equivalent at t = 2.0 s |
+| Actuator bias | +0.5 V drive at t = 2.0 s |
+| Tachometer noise | +0.2 V pulse for 0.2 s at t = 2.0 s |
+| Tachometer bias | +0.5 V step at t = 2.0 s |
+
+The simulation samples 0–6 s at 0.02 s per point (301 points). In closed loop
+the controller uses the selected comparison unit; in open loop it uses the
+fixed 20 V drive and no measurement is returned. The graph shows four
+measurement points in separate lanes: actual speed, tachometer output,
+measurement at the summing junction, and error. A vertical line and banner mark
+the selected fault entry at t = 2.0 s, and the banner names the entry point
+(plant, tachometer, or actuator). With no fault selected, no line is drawn.
+
+The curve starts before the fault, so the static snapshot and the time view
+are different representations: the snapshot shows the selected fault present;
+the time view starts from the same 900 rpm speed before it enters at 2.0 s.
+The time view is illustrative and is not a controller design.
+
 ## Model API
 
-The UMD module exports:
+The static UMD module exports:
 
 `MODEL_ID`, `VERSION`, `TITLE`, `LOOPS`, `COMPARISONS`, `FAULTS`,
 `FAULT_INFO`, `FIXED`, `DEFAULTS`, `PRESETS`, `normalizeSettings(input)`, and
@@ -134,16 +173,23 @@ Additional result details:
 - `faultInfo` extends the fault definition with `active`, `observability`
   (`none`, `direct`, or `indirect`), `observable`, `distinguishable`,
   `magnitude`, `magnitudeLabel`, and `note`.
-- `checks` contains booleans including `snapshotOnly`, `dynamicSimulation`
-  (always false), `controllerHasActed` (always false),
-  `newSteadyStateClaimed` (always false), `closedLoop`,
-  `measurementPathPresent`, `errorFormed`, `unityComparison`,
+- `checks` contains booleans describing the static model, including
+  `snapshotOnly` (true), `dynamicSimulation` (false for this static model),
+  `controllerHasActed` (false), `newSteadyStateClaimed` (false),
+  `closedLoop`, `measurementPathPresent`, `errorFormed`, `unityComparison`,
   `nonUnityComparison`, fault-entry flags, `controllerCanObserveFault`, and
-  `feedbackCanDistinguishFault` (always false).
+  `feedbackCanDistinguishFault` (false). These flags do not describe the
+  separate time model.
 - `warnings` lists open-loop, fault-entry, and measurement-corruption limits.
 - `statusParts` splits the status into `controllerSees`, `physical`,
   `faultEntry`, `feedbackLimit`, and `snapshot`.
 - `message` is the concise summary used for the polite live region.
+
+The time UMD module (`fig-3.1-time`) exports `MODEL_ID`, `VERSION`, `TITLE`,
+`EVENT_TIME`, `DURATION`, `DT`, `ILLUSTRATIVE`, `FAULT_EVENTS`, and
+`simulate(input)`. The result contains `settings`, `eventTime`, `event`,
+`eventLabel`, `samples` (301 points), `finalSample`, `message`,
+`illustrativeValues`, and `illustrative: true`.
 
 ## Presets and the Figure 3.1 default
 
@@ -178,22 +224,28 @@ experiment:
 
 The rpm comparison, the open-loop state, the tachometer-bias and
 actuator-bias entry points, the fixed +0.2 V/+0.5 V illustrative magnitudes,
-and the readout table are lab extensions. They do not add a controller gain,
-a controller rule, a magnitude for the unmeasured faults, or a time response.
+and the readout table are lab extensions of the snapshot. The separate time
+view is a further lab extension: it adds a fixed, clearly labeled
+controller/motor response and illustrative fault magnitudes so the paths can
+be seen over time. It is not a controller design and does not alter the static
+snapshot.
 
 ## Deliberate limitations
 
-- This is a static signal snapshot, not a simulation. Actual speed and the
-  100 rpm shortfall do not change with loop, comparison, or fault selection.
-- The controller is a block only. Control and actuator output are not
-  specified, and no controller action or new steady state is claimed.
+- The signal diagram is a static snapshot; its actual speed and 100 rpm
+  shortfall do not change with loop, comparison, or fault selection.
+- The controller is a block only in the snapshot diagram. The time view uses
+  fixed illustrative controller and motor parameters, not a controller design.
+- The time view's load and actuator magnitudes are illustrative, not measured
+  or specified by the static example.
 - Tachometer noise and bias are illustrative fixed values, not a noise model
-  or a stochastic process.
-- A load disturbance and an actuator bias are entry points without a specified
-  magnitude or time response.
+  or a stochastic process. The time view uses a 0.2 s pulse for the noise
+  sample and a step for the bias.
 - Feedback cannot separate a true speed shortfall from a corrupted
   measurement or an unmeasured plant/actuator effect. The page says so
   explicitly rather than presenting the tachometer reading as the truth.
+- The time view is a demonstration of measurement points; it is not a
+  validated model of a real motor or a controller design.
 - There is no scored practice, answer key, or AI mentor for this page.
 
 ## Accessibility and offline behaviour
@@ -203,11 +255,15 @@ a controller rule, a magnitude for the unmeasured faults, or a time response.
 - Every readout has a visible label and unit. The status box gives the
   controller view, a check list, warnings, a detailed status, and a concise
   message.
-- The live SVG has a `<title>`, a dynamic `<desc>`, text labels, arrows, and
-  a fault-entry highlight that is never the only cue. The diagram caption
+- The snapshot SVG has a `<title>`, a dynamic `<desc>`, text labels, arrows,
+  and a fault-entry highlight that is never the only cue. The diagram caption
   repeats the key comparison and the snapshot limit.
-- `#live-summary` is a debounced polite live region announcing the result
-  message.
+- The time-view SVG has its own `<title>` and dynamic `<desc>`, four labelled
+  lanes, fixed axes with units, a fault-entry banner, a vertical event line,
+  and a visible caption. Its event banner names the entry point, so the
+  injection is not encoded by color alone.
+- `#live-summary` is a debounced polite live region announcing both the
+  snapshot result and the time-view result.
 - The pin/unpin control is a keyboard-operable toggle with `aria-pressed` and
   keeps the same SVG in view.
 - The page uses the shared stylesheet and shared UI helper. Its only local
@@ -217,8 +273,8 @@ a controller rule, a magnitude for the unmeasured faults, or a time response.
 - Without JavaScript it shows a no-script notice; the book’s static figure
   remains the fallback. The layout has no horizontal overflow at 320–390 CSS
   px.
-- Nothing is committed, and no README, package manifest, shared design file,
-  existing lab, or book file is changed by this experiment.
+- The time view is an illustrative fixed-parameter model; its controller and
+  motor parameters are not a design recommendation.
 
 ## Tests
 
@@ -226,10 +282,14 @@ Run from the learner workspace root:
 
 ```powershell
 node --test figure-labs/03.1-loop-signals/tests/model.test.js
+node --test figure-labs/03.1-loop-signals/tests/time-model.test.js
 ```
 
-The tests cover model identity, constants, defaults, the Figure preset, both
-comparison modes, the open loop, every fault, invalid input and non-mutation,
-determinism, the full preset set, offline/no-network/no-storage/no-AI rules,
-labelled controls, readouts, the polite live region, the pin control, the
-diagram title and description, and the page’s explicit snapshot limits.
+The tests cover the static model identity, constants, defaults, the Figure
+preset, both comparison modes, the open loop, every fault, invalid input and
+non-mutation, determinism, the full preset set, offline/no-network/no-storage/
+no-AI rules, labelled controls, readouts, the polite live region, the pin
+control, the diagram title and description, and the page’s snapshot/time-view
+distinction. The time-model tests cover the event time, four fault paths,
+tachometer noise pulse versus bias step, load and actuator effects, the rpm
+comparison, open loop, deterministic samples, and the illustrative boundary.

@@ -6,7 +6,7 @@
     <meta name="color-scheme" content="light">
     <meta
       name="description"
-      content="An offline signal snapshot for Figure 3.1: the motor speed loop with a 1000 rpm reference, 900 rpm actual speed, 0.010 V/rpm scaling, a 1.0 V error, and illustrative fault entry points. No dynamic simulation and no controller gain is chosen."
+      content="An offline signal snapshot and illustrative time view for Figure 3.1: the motor speed loop with a 1000 rpm reference, 900 rpm actual speed, 0.010 V/rpm scaling, fault entry points, and four measurement-point traces."
     >
     <title>Experiment 3.1 — The motor loop and its signals</title>
     <link rel="stylesheet" href="../shared/lab.css">
@@ -30,22 +30,22 @@
         <p class="eyebrow">Chapter 3 · Figure 3.1 experiment</p>
         <h1>The motor loop and its signals</h1>
         <p class="lede">
-          This is a signal snapshot, not a dynamic simulation. The static
-          Figure 3.1 example is a motor speed loop: a 1000 rpm reference scaled
+          The upper diagram is a signal snapshot: a 1000 rpm reference scaled
           at 0.010 V/rpm becomes 10.0 V, the actual speed is 900 rpm, and the
           tachometer scales that speed at 0.010 V/rpm to 9.0 V. Compare the
           signals in volts (non-unity) or in rpm (comparable output units),
           open the feedback path, and place an illustrative fault at its entry
-          point. The controller is a block only: no gain or controller rule is
-          chosen, and no time response or new steady state is claimed. Use
-          “Pin image to top” to keep the snapshot in view while you change the
-          view.
+          point. The separate time view below starts from the same 900 rpm
+          snapshot and injects the selected fault at t = 2.0 s using a fixed,
+          clearly labelled illustrative controller and motor; it is not a
+          controller design. Use “Pin image to top” to keep the snapshot in
+          view while you change the view.
         </p>
         <div class="badge-row" aria-label="Experiment properties">
           <span class="badge">Runs offline</span>
           <span class="badge">No AI required</span>
           <span class="badge">Signal snapshot</span>
-          <span class="badge">No time response</span>
+          <span class="badge">Illustrative time view</span>
         </div>
       </header>
 
@@ -87,9 +87,10 @@
             </div>
 
             <p class="small">
-              The snapshot is fixed at 1000 rpm reference and 900 rpm actual
-              speed. Changing these controls changes only the comparison and
-              the selected fault entry; it does not simulate the motor.
+              The diagram is fixed at 1000 rpm reference and 900 rpm actual
+              speed. These controls change the comparison, the selected fault
+              entry, and the separate illustrative time view; they do not
+              change the snapshot's values.
             </p>
 
             <div class="field">
@@ -112,6 +113,7 @@
               <p id="loop-help" class="field-help">
                 Closed returns the measurement to the summing junction. Open
                 removes the feedback/measurement path, so no error is formed.
+                The time view uses a fixed drive when the loop is open.
               </p>
             </div>
 
@@ -150,9 +152,10 @@
               </select>
               <p id="fault-help" class="field-help">
                 Noise and bias are illustrative signal corruptions in the
-                tachometer path. Load disturbance and actuator bias are shown
-                only as entry points; their magnitudes and any time response
-                are not invented. Actual speed stays at 900 rpm.
+                tachometer path. The static diagram shows load disturbance and
+                actuator bias as entry points only; the separate time view uses
+                illustrative magnitudes for them. The snapshot's actual speed
+                stays at 900 rpm.
               </p>
             </div>
 
@@ -179,11 +182,11 @@
               </button>
               <button class="button preset-button" type="button" data-preset="actuatorBias">
                 <strong>Actuator bias</strong>
-                <small>Show the actuator-bias entry point; no time response is invented.</small>
+                <small>Show the actuator-bias entry point and its illustrative time-view effect.</small>
               </button>
               <button class="button preset-button" type="button" data-preset="loadDisturbance">
                 <strong>Load disturbance</strong>
-                <small>Show the load-torque entry at the plant; no time response is invented.</small>
+                <small>Show the load-torque entry at the plant and its illustrative time-view effect.</small>
               </button>
             </div>
 
@@ -194,6 +197,23 @@
             </div>
           </aside>
         </div>
+
+        <section class="panel" aria-labelledby="time-heading">
+          <div class="panel-heading">
+            <div>
+              <p class="section-kicker">Illustrative time view</p>
+              <h2 id="time-heading">Where the fault enters and what each measurement point sees</h2>
+            </div>
+          </div>
+          <svg
+            id="time-diagram"
+            class="diagram"
+            viewBox="0 0 900 600"
+            role="img"
+            aria-labelledby="time-title time-desc"
+          ></svg>
+          <p id="time-caption" class="diagram-caption"></p>
+        </section>
 
         <div class="results-grid">
           <section class="panel" aria-labelledby="readout-heading">
@@ -400,6 +420,7 @@
 
     <script src="../shared/lab-ui.js"></script>
     <script src="model.js"></script>
+    <script src="time-model.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

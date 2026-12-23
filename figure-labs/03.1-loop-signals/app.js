@@ -2,8 +2,11 @@
   "use strict";
 
   const model = window.Figure31Model;
+  const timeModel = window.Figure31TimeModel;
   const ui = window.FigureLabUI;
   const diagram = document.getElementById("diagram");
+  const timeDiagram = document.getElementById("time-diagram");
+  const timeCaption = document.getElementById("time-caption");
   const liveSummary = document.getElementById("live-summary");
 
   const loopInputs = Array.from(
@@ -44,6 +47,7 @@
     statusDetail: document.getElementById("status-detail"),
     warnings: document.getElementById("warnings"),
     caption: document.getElementById("diagram-caption"),
+    timeCaption: timeCaption,
   };
 
   const COLORS = {
@@ -74,6 +78,10 @@
         "'": "&apos;",
       }[character];
     });
+  }
+
+  function formatNumber(value, digits) {
+    return ui.formatNumber(Number(value), digits);
   }
 
   function formatVolts(value) {
@@ -296,7 +304,7 @@
       );
     }
     parts.push(
-      "The controller is a block only; this is a signal snapshot, not a time response.",
+      "The controller is a block only in this diagram; the separate time view below uses a fixed illustrative loop, not a controller design.",
     );
     controls.caption.textContent = parts.join(" ");
   }
@@ -327,7 +335,7 @@
     const subtitle =
       `${result.loopClosed ? "Closed loop" : "Open loop"} · ` +
       `${unity ? "RPM comparison (unity)" : "Volts comparison (non-unity)"} · ` +
-      `${result.faultInfo.label}. Snapshot only; no time response.`;
+      `${result.faultInfo.label}. Diagram snapshot; the separate time view below is illustrative.`;
 
     const description =
       "Static signal-snapshot block diagram of the motor speed loop. " +
@@ -343,7 +351,7 @@
       `Fault: ${result.faultInfo.label}. ` +
       "Actual speed remains 900 rpm, a 100 rpm physical shortfall. " +
       result.status +
-      " No time response or new steady state is modeled.";
+      " The diagram models no time response; the separate time view below is illustrative.";
 
     const forwardColor = COLORS.body;
     const faultColor = COLORS.coral;
@@ -644,7 +652,7 @@
       svgText(
         24,
         576,
-        "Signal snapshot only — no time response, no controller action, and no new steady state are modeled.",
+        "Diagram snapshot only — the separate time view below is illustrative; no controller action or new steady state is claimed.",
         { fontSize: 12, fill: COLORS.muted },
       ),
       svgText(
@@ -658,16 +666,234 @@
     diagram.innerHTML = parts.join("");
   }
 
+  function renderTimeDiagram(result) {
+    const width = 900;
+    const height = 600;
+    const plotLeft = 160;
+    const plotRight = 876;
+    const plotWidth = plotRight - plotLeft;
+    const laneTops = [112, 210, 308, 406];
+    const laneHeight = 78;
+    const rpmView = result.settings.comparison === "rpm";
+    const unit = rpmView ? "rpm" : "V";
+    const closed = result.settings.loop === "closed";
+    const eventTime = result.eventTime;
+
+    const lanes = [
+      {
+        key: "speedRpm",
+        title: "Actual speed (rpm)",
+        min: 880,
+        max: 1040,
+        ticks: [880, 960, 1040],
+        reference: 1000,
+        digits: 0,
+        color: "#0d7067",
+      },
+      {
+        key: "tachometerVolts",
+        title: "Tachometer (V)",
+        min: 8.5,
+        max: 10.5,
+        ticks: [8.5, 9.5, 10.5],
+        reference: 10.0,
+        digits: 1,
+        color: "#2f7d6b",
+      },
+      {
+        key: "measurementValue",
+        title: `Measurement (${unit})`,
+        min: rpmView ? 850 : 8.5,
+        max: rpmView ? 1050 : 10.5,
+        ticks: rpmView ? [850, 950, 1050] : [8.5, 9.5, 10.5],
+        reference: rpmView ? 1000 : 10.0,
+        digits: rpmView ? 0 : 1,
+        color: "#2c6fa8",
+        unavailable: closed ? null : "Not connected (open loop)",
+      },
+      {
+        key: "errorValue",
+        title: `Error (${unit})`,
+        min: rpmView ? -60 : -0.6,
+        max: rpmView ? 120 : 1.2,
+        ticks: rpmView ? [-50, 0, 50, 100] : [-0.5, 0, 0.5, 1.0],
+        reference: 0,
+        digits: rpmView ? 0 : 1,
+        color: COLORS.coral,
+        unavailable: closed ? null : "Not formed (open loop)",
+      },
+    ];
+
+    lanes.forEach(function (lane, index) {
+      lane.top = laneTops[index];
+    });
+
+    function xForTime(time) {
+      return plotLeft + (time / timeModel.DURATION) * plotWidth;
+    }
+
+    function yForLane(lane, value) {
+      const fraction = (value - lane.min) / (lane.max - lane.min);
+      return lane.top + laneHeight - fraction * laneHeight;
+    }
+
+    function tracePath(lane) {
+      return result.samples
+        .map(function (sample, index) {
+          const value = sample[lane.key];
+          const x = xForTime(sample.time).toFixed(2);
+          const y = yForLane(lane, value).toFixed(2);
+          return `${index === 0 ? "M" : "L"} ${x} ${y}`;
+        })
+        .join(" ");
+    }
+
+    const eventText = result.event
+      ? `Fault injected at t = ${eventTime.toFixed(1)} s at the ${result.event.entry}: ${result.event.detail}.`
+      : "No fault injected. The illustrative loop starts at 900 rpm and approaches 1000 rpm.";
+    const openNote = closed
+      ? ""
+      : " Measurement path open; no error is formed.";
+
+    const description =
+      `${result.message} Four stacked lanes show actual speed, tachometer output, ` +
+      `measurement at the summing junction, and error. ` +
+      `${eventText}${openNote} The time view is illustrative and is not a controller design.`;
+
+    const parts = [
+      `<title id="time-title">Illustrative time view — fault entry and measurement points</title>`,
+      `<desc id="time-desc">${escapeXml(description)}</desc>`,
+      `<rect x="0" y="0" width="${width}" height="${height}" fill="${COLORS.paper}"/>`,
+      svgText(24, 30, "Illustrative time view — fault entry and measurement points", {
+        fontSize: 20,
+        weight: 700,
+        fill: COLORS.tealDark,
+      }),
+      svgText(24, 52, "Fixed illustrative loop · starts from the 900 rpm snapshot; the diagram above is the snapshot", {
+        fontSize: 12.5,
+        fill: COLORS.muted,
+      }),
+      `<rect x="24" y="64" width="852" height="30" rx="9" fill="${COLORS.amberSoft}" stroke="${COLORS.lightLine}" stroke-width="1"/>`,
+      svgText(36, 84, eventText + openNote, {
+        fontSize: 13,
+        weight: eventTime === null ? 400 : 700,
+        fill: eventTime === null ? COLORS.muted : COLORS.coralDark,
+      }),
+    ];
+
+    lanes.forEach(function (lane) {
+      parts.push(
+        rectBox(plotLeft, lane.top, plotWidth, laneHeight, {
+          fill: COLORS.paper,
+          stroke: COLORS.lightLine,
+          rx: 4,
+          strokeWidth: 1,
+        }),
+      );
+      parts.push(
+        svgText(24, lane.top + 18, lane.title, {
+          fontSize: 13,
+          weight: 700,
+          fill: COLORS.tealDark,
+        }),
+      );
+
+      lane.ticks.forEach(function (tick) {
+        const y = yForLane(lane, tick);
+        parts.push(
+          `<line x1="${plotLeft}" y1="${y.toFixed(2)}" x2="${plotRight}" y2="${y.toFixed(2)}" stroke="${COLORS.lightLine}" stroke-width="0.8"/>`,
+          `<text x="${plotLeft - 8}" y="${(y + 4).toFixed(2)}" text-anchor="end" font-size="10.5" fill="${COLORS.muted}">${formatNumber(tick, lane.digits)}</text>`,
+        );
+      });
+
+      const referenceY = yForLane(lane, lane.reference);
+      parts.push(
+        `<line x1="${plotLeft}" y1="${referenceY.toFixed(2)}" x2="${plotRight}" y2="${referenceY.toFixed(2)}" stroke="${COLORS.line}" stroke-width="1" stroke-dasharray="5 4"/>`,
+      );
+    });
+
+    for (let tick = 0; tick <= 6; tick += 1) {
+      const x = xForTime(tick);
+      parts.push(
+        `<line x1="${x.toFixed(2)}" y1="${laneTops[0]}" x2="${x.toFixed(2)}" y2="${laneTops[3] + laneHeight}" stroke="${COLORS.lightLine}" stroke-width="0.8"/>`,
+        `<text x="${x.toFixed(2)}" y="${laneTops[3] + laneHeight + 20}" text-anchor="middle" font-size="11" fill="${COLORS.muted}">${tick}</text>`,
+      );
+    }
+
+    lanes.forEach(function (lane) {
+      if (lane.unavailable) {
+        parts.push(
+          svgText(plotLeft + plotWidth / 2, lane.top + laneHeight / 2 + 4, lane.unavailable, {
+            fontSize: 14,
+            anchor: "middle",
+            fill: COLORS.muted,
+          }),
+        );
+      } else {
+        parts.push(
+          `<path d="${tracePath(lane)}" fill="none" stroke="${lane.color}" stroke-width="2.2"/>`,
+        );
+      }
+    });
+
+    if (eventTime !== null) {
+      const eventX = xForTime(eventTime);
+      parts.push(
+        `<line x1="${eventX.toFixed(2)}" y1="${laneTops[0]}" x2="${eventX.toFixed(2)}" y2="${laneTops[3] + laneHeight}" stroke="${COLORS.coral}" stroke-width="1.5" stroke-dasharray="4 4"/>`,
+      );
+    }
+
+    parts.push(
+      svgText(plotLeft + plotWidth / 2, 530, "Time t (s)", {
+        fontSize: 13,
+        anchor: "middle",
+        fill: COLORS.body,
+      }),
+      svgText(24, 552, "Solid: selected signal · dashed: reference · vertical: fault injection", {
+        fontSize: 11.5,
+        fill: COLORS.muted,
+      }),
+      svgText(24, 578, "The static diagram is a snapshot; this time view is illustrative, not a controller design.", {
+        fontSize: 11.5,
+        fill: COLORS.muted,
+      }),
+    );
+
+    timeDiagram.innerHTML = parts.join("");
+  }
+
+  function writeTimeCaption(result) {
+    const resultOpen = result.settings.loop === "open";
+    const eventText = result.event
+      ? `The selected ${result.event.label.toLowerCase()} enters at t = ${result.eventTime.toFixed(1)} s at the ${result.event.entry} (${result.event.detail}).`
+      : "No fault is injected.";
+    const openText = resultOpen
+      ? " The feedback path is open: the fixed 20 V drive is used, no measurement returns, and no error is formed."
+      : "";
+    const intro = result.event
+      ? "Illustrative time view. The static diagram above shows the selected fault present; this time view starts from the 900 rpm snapshot before that fault and injects it at t = 2.0 s. "
+      : "Illustrative time view. The static diagram above shows no fault; this time view starts from the 900 rpm snapshot with no injected fault. ";
+    timeCaption.textContent =
+      intro +
+      `${eventText} A fixed illustrative controller (20 V feedforward; 0.5 V/V feedback, or 0.005 V/rpm in the RPM view) ` +
+      "and first-order motor (50 rpm/V, τ = 0.8 s) are used. Load and actuator values are illustrative." +
+      openText +
+      " This is not a controller design.";
+  }
+
   function renderNow() {
     const settings = model.normalizeSettings(readSettings());
     const result = model.analyze(settings);
+    const timeResult = timeModel.simulate(settings);
 
     writeSettings(settings);
     writeReadouts(result);
     updateStatus(result);
     writeCaption(result);
     renderDiagram(result);
-    ui.announce(liveSummary, result.message);
+    renderTimeDiagram(timeResult);
+    writeTimeCaption(timeResult);
+    ui.announce(liveSummary, result.message + " " + timeResult.message);
   }
 
   const scheduleRender = ui.scheduleFrame(renderNow);

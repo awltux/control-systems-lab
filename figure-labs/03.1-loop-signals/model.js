@@ -134,12 +134,12 @@
     ),
     actuatorBias: preset(
       "Actuator bias",
-      "Closed loop, volts comparison, with an actuator-bias entry at the drive actuator. The bias is not measured; no magnitude or time response is invented.",
+      "Closed loop, volts comparison, with an actuator-bias entry at the drive actuator. The bias is not measured; the static diagram shows the entry, and the separate time view uses an illustrative magnitude.",
       { fault: "actuatorBias" },
     ),
     loadDisturbance: preset(
       "Load disturbance",
-      "Closed loop, volts comparison, with a load-torque disturbance entry at the plant. Feedback can see only the resulting speed; no magnitude or time response is invented.",
+      "Closed loop, volts comparison, with a load-torque disturbance entry at the plant. Feedback can see only the resulting speed; the static diagram shows the entry, and the separate time view uses an illustrative magnitude.",
       { fault: "loadDisturbance" },
     ),
   });
@@ -427,7 +427,7 @@
         active: fault === "loadDisturbance",
         value: fault === "loadDisturbance" ? "Entry at plant" : "Shown, not active",
         unit: null,
-        note: "Magnitude is not specified; no time response is modeled.",
+        note: "Magnitude is not specified in the diagram; the separate time view is illustrative.",
       },
       noise: {
         label: "Tachometer noise",
@@ -454,7 +454,7 @@
         active: fault === "actuatorBias",
         value: fault === "actuatorBias" ? "Entry at actuator" : "Shown, not active",
         unit: null,
-        note: "Magnitude is not specified; no time response is modeled.",
+        note: "Magnitude is not specified in the diagram; the separate time view is illustrative.",
       },
     };
 
@@ -546,7 +546,7 @@
     }
 
     const snapshot =
-      "This is a signal snapshot, not a dynamic simulation: no controller action, time response, or new steady state is modeled.";
+      "The diagram is a signal snapshot; the separate illustrative time view is not a controller design.";
 
     const statusParts = {
       controllerSees,
@@ -572,27 +572,27 @@
         (fault === "none"
           ? "The controller cannot see the shortfall. "
           : `The ${faultInfo.label.toLowerCase()} is shown at its entry point, but the open loop gives the controller no observation of it. `) +
-        "This is a snapshot, not a time response.";
+        "The diagram is a snapshot; the separate time view is illustrative.";
     } else if (fault === "none") {
       message =
         `Closed loop, ${comparisonWord} comparison: the controller sees ${indefinite(errorText)} error from the ${referenceText} reference and the ${measurementText} measurement. ` +
-        `Actual speed is ${formatRpm(FIXED.actualRpm)}, a ${formatRpm(FIXED.physicalShortfallRpm)} physical shortfall; this is a snapshot, not a time response.`;
+        `Actual speed is ${formatRpm(FIXED.actualRpm)}, a ${formatRpm(FIXED.physicalShortfallRpm)} physical shortfall; the diagram is a snapshot and the separate time view is illustrative.`;
     } else if (fault === "tachometerNoise") {
       message =
         `Closed loop, ${comparisonWord} comparison: the illustrative +0.2 V noise sample makes the measurement ${measurementText}, so the controller sees ${indefinite(errorText)} error. ` +
-        `Actual speed remains ${formatRpm(FIXED.actualRpm)}, a ${formatRpm(FIXED.physicalShortfallRpm)} physical shortfall; feedback cannot distinguish the noise from a real speed change. This is a snapshot, not a time response.`;
+        `Actual speed remains ${formatRpm(FIXED.actualRpm)}, a ${formatRpm(FIXED.physicalShortfallRpm)} physical shortfall; feedback cannot distinguish the noise from a real speed change. The diagram is a snapshot; the separate time view is illustrative.`;
     } else if (fault === "tachometerBias") {
       message =
         `Closed loop, ${comparisonWord} comparison: the illustrative +0.5 V bias makes the measurement ${measurementText}, so the controller sees ${indefinite(errorText)} error. ` +
-        `Actual speed remains ${formatRpm(FIXED.actualRpm)}, a ${formatRpm(FIXED.physicalShortfallRpm)} physical shortfall; feedback cannot distinguish the bias from a real speed change. This is a snapshot, not a time response.`;
+        `Actual speed remains ${formatRpm(FIXED.actualRpm)}, a ${formatRpm(FIXED.physicalShortfallRpm)} physical shortfall; feedback cannot distinguish the bias from a real speed change. The diagram is a snapshot; the separate time view is illustrative.`;
     } else if (fault === "loadDisturbance") {
       message =
         `Closed loop, ${comparisonWord} comparison: the load-torque disturbance enters at the plant. The controller still sees ${indefinite(errorText)} error, but cannot measure the load torque; feedback sees only the resulting speed. ` +
-        `Actual speed remains ${formatRpm(FIXED.actualRpm)}, a ${formatRpm(FIXED.physicalShortfallRpm)} physical shortfall; this is a snapshot, not a time response.`;
+        `Actual speed remains ${formatRpm(FIXED.actualRpm)}, a ${formatRpm(FIXED.physicalShortfallRpm)} physical shortfall; the diagram is a snapshot and the separate time view is illustrative.`;
     } else {
       message =
         `Closed loop, ${comparisonWord} comparison: the actuator bias enters at the drive actuator. The controller still sees ${indefinite(errorText)} error, but cannot measure the bias; feedback sees only the resulting speed. ` +
-        `Actual speed remains ${formatRpm(FIXED.actualRpm)}, a ${formatRpm(FIXED.physicalShortfallRpm)} physical shortfall; this is a snapshot, not a time response.`;
+        `Actual speed remains ${formatRpm(FIXED.actualRpm)}, a ${formatRpm(FIXED.physicalShortfallRpm)} physical shortfall; the diagram is a snapshot and the separate time view is illustrative.`;
     }
 
     const warnings = collectWarnings({

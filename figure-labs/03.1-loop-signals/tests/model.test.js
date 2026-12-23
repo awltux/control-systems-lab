@@ -81,21 +81,21 @@ test("the defaults and Figure 3.1 preset match the static example", () => {
   assert.equal(result.signals.actuatorOutput.value, null);
   assert.deepEqual(result.warnings, []);
   assert.match(result.message, /1\.0 V error/i);
-  assert.match(result.message, /snapshot, not a time response/i);
-  assert.match(result.status, /not a dynamic simulation/i);
+  assert.match(result.message, /diagram is a snapshot and the separate time view is illustrative/i);
+  assert.match(result.status, /separate illustrative time view/i);
 });
 
-test("the model never claims a controller action, time response, or new steady state", () => {
+test("the static diagram makes no controller claim; the time view is separate", () => {
   const result = model.analyze(model.DEFAULTS);
 
   assert.equal(result.checks.snapshotOnly, true);
   assert.equal(result.checks.dynamicSimulation, false);
   assert.equal(result.checks.controllerHasActed, false);
   assert.equal(result.checks.newSteadyStateClaimed, false);
-  assert.match(result.status, /no controller action, time response, or new steady state/i);
+  assert.match(result.status, /separate illustrative time view is not a controller design/i);
   assert.match(result.status, /controller output is not specified/i);
   assert.match(result.status, /drawn as a block with no gain or rule/i);
-  assert.match(result.message, /snapshot, not a time response/i);
+  assert.match(result.message, /diagram is a snapshot and the separate time view is illustrative/i);
 });
 
 test("volts and rpm are two views of the same 100 rpm physical shortfall", () => {
@@ -194,7 +194,7 @@ test("every fault has a defined entry, observability, and warning", () => {
     assert.equal(result.checks.controllerCanObserveFault, true);
     assert.equal(result.checks.feedbackCanDistinguishFault, false);
     assert.ok(result.warnings.length >= 1);
-    assert.match(result.message, /snapshot, not a time response/i);
+    assert.match(result.message, /diagram is a snapshot.*the separate time view is illustrative/i);
   });
 });
 
@@ -469,22 +469,30 @@ test("the page is offline, stores nothing, and makes no AI or network call", () 
   const page = read("../index.html");
   const app = read("../app.js");
   const source = read("../model.js");
+  const timeSource = read("../time-model.js");
 
   assert.match(page, /<link rel="stylesheet" href="\.\.\/shared\/lab\.css">/);
   assert.match(page, /<script src="\.\.\/shared\/lab-ui\.js"><\/script>/);
   assert.match(page, /<script src="model\.js"><\/script>/);
+  assert.match(page, /<script src="time-model\.js"><\/script>/);
   assert.match(page, /<script src="app\.js"><\/script>/);
+  assert.ok(
+    page.indexOf('src="model.js"') <
+      page.indexOf('src="time-model.js"') &&
+      page.indexOf('src="time-model.js"') <
+        page.indexOf('src="app.js"'),
+  );
   assert.match(page, /Runs offline/);
   assert.match(page, /No AI required/);
   assert.match(page, /Signal snapshot/);
-  assert.match(page, /No time response/);
+  assert.match(page, /Illustrative time view/);
   assert.doesNotMatch(page, /https?:\/\//);
   assert.doesNotMatch(page, /<script[^>]+src=["']https?:/i);
   assert.doesNotMatch(page, /<link[^>]+href=["']https?:/i);
   assert.doesNotMatch(page, /@import|url\(\s*["']?https?:/i);
   assert.doesNotMatch(page, /openai|anthropic|generativeai|huggingface/i);
 
-  [page, app, source].forEach(function (text) {
+  [page, app, source, timeSource].forEach(function (text) {
     assert.doesNotMatch(
       text,
       /\bfetch\s*\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon/,
@@ -493,22 +501,26 @@ test("the page is offline, stores nothing, and makes no AI or network call", () 
   });
 });
 
-test("the page states that it is a signal snapshot, not a dynamic simulation", () => {
+test("the page distinguishes the signal snapshot from the illustrative time view", () => {
   const page = read("../index.html");
+  const app = read("../app.js");
 
-  assert.match(page, /This is a signal snapshot, not a dynamic simulation/i);
-  assert.match(page, /no time response or new steady state is claimed/i);
-  assert.match(page, /does not predict a\s+controller action, a time response, or a new steady state/i);
-  assert.match(page, /does not claim that the\s+controller has acted/i);
-  assert.match(page, /reached a new steady state/i);
-  assert.match(page, /no gain or controller rule is\s+chosen/i);
-  assert.match(page, /only a block/i);
+  assert.match(page, /The upper diagram is a signal snapshot/i);
+  assert.match(page, /separate time view below/i);
+  assert.match(page, /inject.*at t = 2\.0 s/i);
+  assert.match(page, /fixed,\s+clearly labelled illustrative controller and motor/i);
+  assert.match(page, /not a\s+controller design/i);
+  assert.match(page, /id="time-diagram"[^>]*role="img"/);
+  assert.match(page, /id="time-diagram"[^>]*aria-labelledby="time-title time-desc"/);
+  assert.match(page, /id="time-caption"/);
+  assert.match(app, /<title id="time-title">/);
+  assert.match(app, /<desc id="time-desc">/);
+  assert.match(app, /renderTimeDiagram\(timeResult\)/);
   assert.match(page, /1\.0 V/);
   assert.match(page, /100 rpm/);
   assert.match(page, /0\.010 V\/rpm/);
   assert.match(page, /\+0\.2 V noise sample/i);
   assert.match(page, /\+0\.5 V bias/i);
-  assert.match(page, /magnitudes and any time response\s+are not invented/i);
 });
 
 test("every control, preset, and reset is visibly labelled and present", () => {
@@ -645,7 +657,7 @@ test("the live region is polite, and the page has a no-script fallback", () => {
   assert.match(page, /id="diagram-caption"/);
   assert.match(page, /id="live-summary"[^>]*aria-live="polite"/);
   assert.match(page, /<noscript>/);
-  assert.match(app, /ui\.announce\(liveSummary, result\.message\)/);
+  assert.match(app, /ui\.announce\(liveSummary, result\.message \+ " " \+ timeResult\.message\)/);
   assert.match(page, /id="diagram-caption"/);
 });
 
