@@ -14,6 +14,8 @@ Open a page directly:
 - [Experiment 4.2 — Heater balance](04.2-heater-balance/index.html)
 - [Experiment 5.1 — Complex numbers as magnitude and phase](05.1-complex-plane/index.html)
 - [Experiment 5.2 — First-order transfer functions](05.2-first-order-transfer-function/index.html)
+- [Experiment 7.1 — Series RLC network](07.1-series-rlc-network/index.html)
+- [Experiment 7.2 — DC motor](07.2-dc-motor/index.html)
 - [Experiment 12.1 — The first-order step response](12.1-first-order-step-response/index.html)
 
 ## Purpose
@@ -44,7 +46,7 @@ No external libraries, fonts, images, modules or network resources are used.
 
 ## Model and display rules
 
-- Each model reports its ID and version; the Chapter 1, Chapter 2, Chapter 3, Chapter 4, Chapter 5, and Chapter 12 labs use `fig-1.1` through `fig-12.1`.
+- Each model reports its ID and version; the Chapter 1, Chapter 2, Chapter 3, Chapter 4, Chapter 5, Chapter 7, and Chapter 12 labs use `fig-1.1` through `fig-12.1`.
 - The Figure preset must reproduce the static figure's key reported behaviour. The page can show more detail than the static figure, but should not contradict it.
 - Each live image must be pinnable to the top of the viewport while the controls scroll beneath it. The image itself and its pin/unpin control stay visible; on narrow screens the image is placed before the controls so pinning works in the same way.
 - The page must work by opening `index.html` directly with `file://`.

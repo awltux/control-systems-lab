@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta
+      name="description"
+      content="An offline series-RLC experiment for Figure 7.1: vary resistance, inductance, and capacitance, inspect the capacitor-voltage transfer function, and compare the finite-step response."
+    >
+    <title>Experiment 7.1 — Series RLC network</title>
+    <link rel="stylesheet" href="../shared/lab.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to the experiment</a>
+    <div class="lab-shell">
+      <header class="lab-hero">
+        <p class="eyebrow">Chapter 7 · Figure 7.1 experiment</p>
+        <h1>Series RLC network</h1>
+        <p class="lede">
+          A resistor, inductor, and capacitor form a series loop. The input is a
+          1 V step and the output is the capacitor voltage. Vary R, L, and C and
+          compare the transfer function with a finite-step simulation. This is an
+          illustrative electrical model, not a controller design.
+        </p>
+        <div class="badge-row" aria-label="Experiment properties">
+          <span class="badge">Runs offline</span>
+          <span class="badge">No AI required</span>
+          <span class="badge">Electrical network</span>
+        </div>
+      </header>
+
+      <main id="main" class="lab-main">
+        <noscript>
+          <p class="noscript">
+            This experiment needs JavaScript. It makes no network requests and
+            stores no data. The static Figure 7.1 in the book still works without it.
+          </p>
+        </noscript>
+
+        <div class="experiment-layout">
+          <section class="panel pin-target pin-target-scroll" aria-labelledby="diagram-heading">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">Live electrical view</p>
+                <h2 id="diagram-heading">The series loop and its response</h2>
+              </div>
+              <button id="pin-panel" class="pin-button" type="button" aria-pressed="false">Pin panel to top</button>
+            </div>
+            <svg
+              id="diagram"
+              class="diagram"
+              viewBox="0 0 900 600"
+              role="img"
+              aria-labelledby="diagram-title diagram-desc"
+            ></svg>
+            <p id="diagram-caption" class="diagram-caption"></p>
+            <p id="live-summary" class="visually-hidden" aria-live="polite"></p>
+          </section>
+
+          <aside class="panel controls-panel" aria-labelledby="controls-heading">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">RLC network</p>
+                <h2 id="controls-heading">Change the components</h2>
+              </div>
+            </div>
+            <p class="small">
+              The input is a 1 V step and the output is the capacitor voltage.
+              The transfer function assumes zero initial current and voltage.
+            </p>
+
+            <div class="field-row">
+              <div class="field">
+                <div class="field-label">
+                  <label for="resistance">Resistance R</label>
+                  <output id="resistance-value" for="resistance">2 Ω</output>
+                </div>
+                <input id="resistance" type="range" min="1" max="10" step="1" value="2" aria-describedby="resistance-help">
+                <p id="resistance-help" class="field-help">The resistor in the series loop.</p>
+              </div>
+              <div class="field">
+                <div class="field-label">
+                  <label for="inductance">Inductance L</label>
+                  <output id="inductance-value" for="inductance">0.5 H</output>
+                </div>
+                <input id="inductance" type="range" min="0.1" max="1" step="0.1" value="0.5" aria-describedby="inductance-help">
+                <p id="inductance-help" class="field-help">The inductor in the series loop.</p>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-label">
+                <label for="capacitance">Capacitance C</label>
+                <output id="capacitance-value" for="capacitance">10 mF</output>
+              </div>
+              <input id="capacitance" type="range" min="0.005" max="0.05" step="0.005" value="0.01" aria-describedby="capacitance-help">
+              <p id="capacitance-help" class="field-help">The capacitor whose voltage is the output.</p>
+            </div>
+
+            <div class="preset-grid" aria-label="Presets">
+              <button class="button preset-button" type="button" data-preset="figure">
+                <strong>Figure 7.1</strong>
+                <small>R = 2 Ω, L = 0.5 H, C = 10 mF.</small>
+              </button>
+              <button class="button preset-button" type="button" data-preset="lowResistance">
+                <strong>Low resistance</strong>
+                <small>R = 1 Ω.</small>
+              </button>
+              <button class="button preset-button" type="button" data-preset="highResistance">
+                <strong>High resistance</strong>
+                <small>R = 10 Ω.</small>
+              </button>
+              <button class="button preset-button" type="button" data-preset="largeCapacitance">
+                <strong>Large capacitance</strong>
+                <small>C = 50 mF.</small>
+              </button>
+              <button class="button preset-button" type="button" data-preset="largeInductance">
+                <strong>Large inductance</strong>
+                <small>L = 1.0 H.</small>
+              </button>
+            </div>
+
+            <div class="button-row">
+              <button id="reset" class="button button-primary" type="button">Reset to Figure 7.1</button>
+            </div>
+          </aside>
+        </div>
+
+        <div class="results-grid">
+          <section class="panel" aria-labelledby="readout-heading">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">What the model records</p>
+                <h2 id="readout-heading">Transfer function and final value</h2>
+              </div>
+            </div>
+            <table class="readout-table">
+              <thead><tr><th scope="col">Quantity</th><th scope="col">Value</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Transfer function</th><td class="value" id="transfer-value">—</td></tr>
+                <tr><th scope="row">DC gain</th><td class="value" id="dc-gain-value">—</td></tr>
+                <tr><th scope="row">Input step</th><td class="value">1.0 V</td></tr>
+                <tr><th scope="row">Simulated capacitor voltage at the end</th><td class="value" id="final-value">—</td></tr>
+              </tbody>
+            </table>
+            <p class="small">The transfer function is a model; the curve is a finite-step illustration, not a measurement.</p>
+          </section>
+
+          <section class="panel" aria-labelledby="notice-heading">
+            <h2 id="notice-heading">What to notice</h2>
+            <ul>
+              <li>The loop has two storage elements: the inductor and the capacitor.</li>
+              <li>R, L, and C change the transfer function and the shape of the capacitor-voltage response.</li>
+              <li>The DC gain is 1; for a 1 V step the final capacitor voltage is 1 V.</li>
+              <li>The model assumes zero initial current and voltage and a linear loop.</li>
+              <li>This page is an electrical-network illustration, not a controller or a hardware measurement.</li>
+            </ul>
+          </section>
+        </div>
+
+        <details class="details">
+          <summary>How this network works</summary>
+          <p>
+            KVL gives <strong>v_in = R i + L di/dt + v_C</strong>, and the
+            capacitor relation is <strong>i = C dv_C/dt</strong>. Under zero
+            initial conditions, the impedances are <strong>R</strong>,
+            <strong>Ls</strong>, and <strong>1/(Cs)</strong>. The voltage divider
+            gives <strong>V_C/V_in = 1/(LCs² + RCs + 1)</strong>.
+          </p>
+          <p class="small">
+            The page integrates the current and capacitor voltage directly. It
+            does not compute poles, damping ratio, natural frequency, overshoot,
+            settling, or a controller. The finite-step curve is a teaching
+            illustration.
+          </p>
+        </details>
+
+        <p class="note quiet">
+          The static Figure 7.1 and the chapter's derivation remain the main
+          route. This experiment changes the components and compares the
+          transfer function with a finite-step simulation.
+        </p>
+      </main>
+
+      <footer class="lab-footer">
+        <p>Chapter 7 · Figure 7.1 experiment · offline, deterministic, no AI. Illustrative electrical model, not a controller design.</p>
+      </footer>
+    </div>
+    <script src="../shared/lab-ui.js"></script>
+    <script src="model.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
