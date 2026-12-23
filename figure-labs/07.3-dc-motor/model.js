@@ -1,5 +1,5 @@
 ﻿/*
- * Figure 7.3 experiment â€” DC motor
+ * Figure 7.3 experiment — DC motor
  *
  * A deterministic ideal DC-motor model with electrical and mechanical ports.
  * Voltage and load torque are applied as steps from t = 0. The model reports
@@ -48,7 +48,7 @@
   const PRESETS = Object.freeze({
     figure: Object.freeze({
       label: "Figure 7.3",
-      description: "R = 2 Î©, L = 0.5 H, J = 0.02 kgÂ·mÂ², b = 0.02 NÂ·mÂ·s/rad, 12 V, no load.",
+      description: "R = 2 Ω, L = 0.5 H, J = 0.02 kg·m², b = 0.02 N·m·s/rad, 12 V, no load.",
       settings: DEFAULTS,
     }),
     lowInductance: Object.freeze({
@@ -58,17 +58,17 @@
     }),
     lowInertia: Object.freeze({
       label: "Low inertia",
-      description: "J = 0.005 kgÂ·mÂ²; less mechanical inertia.",
+      description: "J = 0.005 kg·m²; less mechanical inertia.",
       settings: Object.freeze({ ...DEFAULTS, inertiaKgM2: 0.005 }),
     }),
     highFriction: Object.freeze({
       label: "High friction",
-      description: "b = 0.05 NÂ·mÂ·s/rad.",
+      description: "b = 0.05 N·m·s/rad.",
       settings: Object.freeze({ ...DEFAULTS, damping: 0.05 }),
     }),
     loaded: Object.freeze({
       label: "Loaded motor",
-      description: "T_L = 0.10 NÂ·m applied with the voltage step.",
+      description: "T_L = 0.10 N·m applied with the voltage step.",
       settings: Object.freeze({ ...DEFAULTS, loadTorqueNm: 0.1 }),
     }),
   });
@@ -130,9 +130,9 @@
       s1: L * b + R * J,
       s0: R * b + KT * KE,
     });
-    const D = `${denominator.s2.toFixed(4)} sÂ² + ${denominator.s1.toFixed(4)} s + ${denominator.s0.toFixed(4)}`;
+    const D = `${denominator.s2.toFixed(4)} s² + ${denominator.s1.toFixed(4)} s + ${denominator.s0.toFixed(4)}`;
     const transferVoltage = `${KT} / (${D})`;
-    const transferLoad = `âˆ’(${L.toFixed(1)} s + ${R.toFixed(1)}) / (${D})`;
+    const transferLoad = `−(${L.toFixed(1)} s + ${R.toFixed(1)}) / (${D})`;
     const steadySpeed = (KT * V - R * TL) / (R * b + KT * KE);
     const tachometerV = KS * steadySpeed;
     const tauE = L / R;
@@ -153,9 +153,9 @@
 
     const finalSample = samples[samples.length - 1];
     const message =
-      `Ideal DC motor with R = ${R.toFixed(1)} Î©, L = ${L.toFixed(1)} H, ` +
-      `J = ${J.toFixed(3)} kgÂ·mÂ², b = ${b.toFixed(3)} NÂ·mÂ·s/rad, ` +
-      `K_t = ${KT}, K_e = ${KE}, voltage ${V.toFixed(0)} V, load ${TL.toFixed(2)} NÂ·m. ` +
+      `Ideal DC motor with R = ${R.toFixed(1)} Ω, L = ${L.toFixed(1)} H, ` +
+      `J = ${J.toFixed(3)} kg·m², b = ${b.toFixed(3)} N·m·s/rad, ` +
+      `K_t = ${KT}, K_e = ${KE}, voltage ${V.toFixed(0)} V, load ${TL.toFixed(2)} N·m. ` +
       `Omega/V = ${transferVoltage}; Omega/T_L = ${transferLoad}. ` +
       `L/R = ${tauE.toFixed(3)} s; J/b = ${tauM === null ? "undefined at b = 0" : `${tauM.toFixed(3)} s`}. ` +
       `Steady speed is ${steadySpeed.toFixed(3)} rad/s and the tachometer is ${tachometerV.toFixed(3)} V. ` +

@@ -1,4 +1,4 @@
-﻿# Figure Lab 7.2 â€” DC motor
+# Figure Lab 7.3 — DC motor
 
 | Field | Value |
 |---|---|
@@ -21,14 +21,14 @@ experiment, not a controller design or a measured motor.
 
 | Control | Range | Default | Effect |
 |---|---:|---:|---|
-| Resistance `R` | 1â€“5 Ohm, step 0.5 | 2 | Winding resistance. |
-| Inductance `L` | 0.1â€“1 H, step 0.1 | 0.5 | Winding inductance. |
-| Inertia `J` | 0.005â€“0.05 kgÂ·mÂ², step 0.005 | 0.02 | Shaft and load inertia. |
-| Friction `b` | 0â€“0.05 NÂ·mÂ·s/rad, step 0.005 | 0.02 | Viscous friction. |
-| Voltage step | 1â€“24 V, step 1 | 12 | Applied terminal voltage. |
-| Load torque `T_L` | 0â€“0.2 NÂ·m, step 0.01 | 0 | Opposing load torque. |
+| Resistance `R` | 1–5 Ohm, step 0.5 | 2 | Winding resistance. |
+| Inductance `L` | 0.1–1 H, step 0.1 | 0.5 | Winding inductance. |
+| Inertia `J` | 0.005–0.05 kg·m², step 0.005 | 0.02 | Shaft and load inertia. |
+| Friction `b` | 0–0.05 N·m·s/rad, step 0.005 | 0.02 | Viscous friction. |
+| Voltage step | 1–24 V, step 1 | 12 | Applied terminal voltage. |
+| Load torque `T_L` | 0–0.2 N·m, step 0.01 | 0 | Opposing load torque. |
 
-Fixed: `K_t = 0.1 NÂ·m/A`, `K_e = 0.1 VÂ·s/rad`, `K_s = 0.2 VÂ·s/rad`.
+Fixed: `K_t = 0.1 N·m/A`, `K_e = 0.1 V·s/rad`, `K_s = 0.2 V·s/rad`.
 Presets: Figure 7.3, low inductance, low inertia, high friction, and loaded motor.
 Reset returns to Figure 7.3.
 
@@ -54,8 +54,8 @@ $$
 \frac{\Omega(s)}{T_L(s)}=-\frac{Ls+R}{D(s)}.
 $$
 
-The default denominator is `0.01sÂ² + 0.05s + 0.05`; the steady speed at 12 V and
-zero load is 24 rad/s; the tachometer gives `K_s Ï‰`, or 4.8 V. The separate time
+The default denominator is `0.01s² + 0.05s + 0.05`; the steady speed at 12 V and
+zero load is 24 rad/s; the tachometer gives `K_s ω`, or 4.8 V. The separate time
 scales are `L/R` and `J/b`. Both voltage and load torque are steps applied from
 rest at `t = 0`; set `T_L = 0` for the pure voltage response. The model does not
 compute poles, damping ratio, natural frequency, overshoot, settling, stability,

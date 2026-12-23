@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
   "use strict";
 
   const model = window.Figure71Model;
@@ -55,6 +55,29 @@
     );
   }
 
+  function svgMathText(x, y, parts, options) {
+    const settings = options || {};
+    const size = settings.fontSize || 14;
+    const subSize = Math.max(8, size * 0.68);
+    const content = (typeof parts === "string" ? [parts] : parts)
+      .map(function (part) {
+        if (typeof part === "string") {
+          return escapeXml(part);
+        }
+        return (
+          `${escapeXml(part.base)}` +
+          `<tspan font-size="${subSize}" baseline-shift="sub">${escapeXml(part.sub)}</tspan>`
+        );
+      })
+      .join("");
+    return (
+      `<text x="${x}" y="${y}" font-size="${size}"` +
+      `${settings.anchor ? ` text-anchor="${settings.anchor}"` : ""}` +
+      `${settings.weight ? ` font-weight="${settings.weight}"` : ""}` +
+      ` fill="${settings.fill || COLORS.ink}">${content}</text>`
+    );
+  }
+
   function rectBox(x, y, width, height, options) {
     const settings = options || {};
     return (
@@ -80,14 +103,14 @@
   }
 
   function writeReadouts(result) {
-    controls.resistanceValue.textContent = `${formatNumber(result.resistanceOhm, 0)} Î©`;
+    controls.resistanceValue.textContent = `${formatNumber(result.resistanceOhm, 0)} Ω`;
     controls.inductanceValue.textContent = `${formatNumber(result.inductanceH, 1)} H`;
     controls.capacitanceValue.textContent = `${formatNumber(result.capacitanceF * 1000, 0)} mF`;
     controls.transfer.textContent = result.transferFunction;
     controls.dcGain.textContent = formatNumber(result.dcGain, 3);
     controls.finalValue.textContent = `${formatNumber(result.finalSample.capacitorV, 4)} V`;
     controls.caption.textContent =
-      `Series RLC network with R = ${result.resistanceOhm.toFixed(0)} Î©, ` +
+      `Series RLC network with R = ${result.resistanceOhm.toFixed(0)} Ω, ` +
       `L = ${result.inductanceH.toFixed(1)} H, C = ${(result.capacitanceF * 1000).toFixed(0)} mF. ` +
       `G(s) = ${result.transferFunction}. The 1 V step gives a final capacitor voltage of 1 V; ` +
       `the finite-step simulation ends at ${result.finalSample.capacitorV.toFixed(4)} V. ` +
@@ -162,22 +185,31 @@
       `<line x1="${left - 20}" y1="328" x2="${left + 20}" y2="328" stroke="${COLORS.coral}" stroke-width="2.6"/>`,
       `<line x1="${left - 12}" y1="316" x2="${left + 12}" y2="316" stroke="${COLORS.coral}" stroke-width="2.6"/>`,
       `<line x1="${left}" y1="316" x2="${left}" y2="${top}" stroke="${COLORS.line}" stroke-width="1.8"/>`,
-      svgText(left - 28, 300, "v_in", { fontSize: 15, weight: 700, anchor: "end", fill: COLORS.coral }),
+      svgMathText(left - 28, 300, [{ base: "v", sub: "in" }], { fontSize: 15, weight: 700, anchor: "end", fill: COLORS.coral }),
       svgText(left - 34, 285, "+", { fontSize: 18, weight: 700, anchor: "end", fill: COLORS.coral }),
-      svgText(left - 34, 335, "âˆ’", { fontSize: 18, weight: 700, anchor: "end", fill: COLORS.coral }),
+      svgText(left - 34, 335, "−", { fontSize: 18, weight: 700, anchor: "end", fill: COLORS.coral }),
       // Current and output.
       `<path d="M 305 158 L 325 180 L 305 202" fill="none" stroke="${COLORS.amber}" stroke-width="1.8"/>`,
       svgText(325, 150, "i", { fontSize: 16, weight: 700, fill: COLORS.amber }),
       svgText(right + 44, 292, "+", { fontSize: 18, weight: 700, fill: COLORS.coral }),
-      svgText(right + 44, 338, "âˆ’", { fontSize: 18, weight: 700, fill: COLORS.coral }),
-      svgText(right + 70, 315, "v_C", { fontSize: 16, weight: 700, fill: COLORS.coral }),
-      svgText(120, 500, `R = ${R.toFixed(0)} Î©,  L = ${L.toFixed(1)} H,  C = ${(C * 1000).toFixed(0)} mF`, { fontSize: 14, fill: COLORS.body }),
-      svgText(40, 545, "v_in = 1.0 V step; output v_C is the capacitor voltage.", { fontSize: 14, fill: COLORS.muted }),
+      svgText(right + 44, 338, "−", { fontSize: 18, weight: 700, fill: COLORS.coral }),
+      svgMathText(right + 70, 315, [{ base: "v", sub: "C" }], { fontSize: 16, weight: 700, fill: COLORS.coral }),
+      svgText(120, 500, `R = ${R.toFixed(0)} Ω,  L = ${L.toFixed(1)} H,  C = ${(C * 1000).toFixed(0)} mF`, { fontSize: 14, fill: COLORS.body }),
+      svgMathText(40, 545, [
+        { base: "v", sub: "in" },
+        " = 1.0 V step; output ",
+        { base: "v", sub: "C" },
+        " is the capacitor voltage.",
+      ], { fontSize: 14, fill: COLORS.muted }),
     );
 
     // Response plot.
     parts.push(
-      svgText(plotLeft, 105, "Capacitor voltage v_C (V)", { fontSize: 16, weight: 700, fill: COLORS.tealDark }),
+      svgMathText(plotLeft, 105, [
+        "Capacitor voltage ",
+        { base: "v", sub: "C" },
+        " (V)",
+      ], { fontSize: 16, weight: 700, fill: COLORS.tealDark }),
       rectBox(plotLeft, plotTop, plotWidth, plotHeight, { fill: COLORS.paper, stroke: COLORS.lightLine, strokeWidth: 1.2 }),
     );
 

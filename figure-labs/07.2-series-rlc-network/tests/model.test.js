@@ -34,7 +34,7 @@ test("the RLC model identifies Figure 7.2 and exports the required API", () => {
 test("the default RLC transfer function and DC gain match the figure", () => {
   const result = model.analyze(model.DEFAULTS);
 
-  assert.equal(result.transferFunction, "1 / (0.0050 sÂ² + 0.0200 s + 1)");
+  assert.equal(result.transferFunction, "1 / (0.0050 s² + 0.0200 s + 1)");
   assert.equal(result.dcGain, 1);
   assert.equal(result.samples.length, 5001);
   assert.equal(result.finalSample.time, 10);

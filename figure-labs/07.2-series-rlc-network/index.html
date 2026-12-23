@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8">
@@ -8,14 +8,14 @@
       name="description"
       content="An offline series-RLC experiment for Figure 7.2: vary resistance, inductance, and capacitance, inspect the capacitor-voltage transfer function, and compare the finite-step response."
     >
-    <title>Experiment 7.2 â€” Series RLC network</title>
+    <title>Experiment 7.2 — Series RLC network</title>
     <link rel="stylesheet" href="../shared/lab.css">
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to the experiment</a>
     <div class="lab-shell">
       <header class="lab-hero">
-        <p class="eyebrow">Chapter 7 Â· Figure 7.2 experiment</p>
+        <p class="eyebrow">Chapter 7 · Figure 7.2 experiment</p>
         <h1>Series RLC network</h1>
         <p class="lede">
           A resistor, inductor, and capacitor form a series loop. The input is a
@@ -74,7 +74,7 @@
               <div class="field">
                 <div class="field-label">
                   <label for="resistance">Resistance R</label>
-                  <output id="resistance-value" for="resistance">2 Î©</output>
+                  <output id="resistance-value" for="resistance">2 Ω</output>
                 </div>
                 <input id="resistance" type="range" min="1" max="10" step="1" value="2" aria-describedby="resistance-help">
                 <p id="resistance-help" class="field-help">The resistor in the series loop.</p>
@@ -101,15 +101,15 @@
             <div class="preset-grid" aria-label="Presets">
               <button class="button preset-button" type="button" data-preset="figure">
                 <strong>Figure 7.2</strong>
-                <small>R = 2 Î©, L = 0.5 H, C = 10 mF.</small>
+                <small>R = 2 Ω, L = 0.5 H, C = 10 mF.</small>
               </button>
               <button class="button preset-button" type="button" data-preset="lowResistance">
                 <strong>Low resistance</strong>
-                <small>R = 1 Î©.</small>
+                <small>R = 1 Ω.</small>
               </button>
               <button class="button preset-button" type="button" data-preset="highResistance">
                 <strong>High resistance</strong>
-                <small>R = 10 Î©.</small>
+                <small>R = 10 Ω.</small>
               </button>
               <button class="button preset-button" type="button" data-preset="largeCapacitance">
                 <strong>Large capacitance</strong>
@@ -138,10 +138,10 @@
             <table class="readout-table">
               <thead><tr><th scope="col">Quantity</th><th scope="col">Value</th></tr></thead>
               <tbody>
-                <tr><th scope="row">Transfer function</th><td class="value" id="transfer-value">â€”</td></tr>
-                <tr><th scope="row">DC gain</th><td class="value" id="dc-gain-value">â€”</td></tr>
+                <tr><th scope="row">Transfer function</th><td class="value" id="transfer-value">—</td></tr>
+                <tr><th scope="row">DC gain</th><td class="value" id="dc-gain-value">—</td></tr>
                 <tr><th scope="row">Input step</th><td class="value">1.0 V</td></tr>
-                <tr><th scope="row">Simulated capacitor voltage at the end</th><td class="value" id="final-value">â€”</td></tr>
+                <tr><th scope="row">Simulated capacitor voltage at the end</th><td class="value" id="final-value">—</td></tr>
               </tbody>
             </table>
             <p class="small">The transfer function is a model; the curve is a finite-step illustration, not a measurement.</p>
@@ -162,11 +162,11 @@
         <details class="details">
           <summary>How this network works</summary>
           <p>
-            KVL gives <strong>v_in = R i + L di/dt + v_C</strong>, and the
-            capacitor relation is <strong>i = C dv_C/dt</strong>. Under zero
+            KVL gives <strong>v<sub>in</sub> = R i + L di/dt + v<sub>C</sub></strong>, and the
+            capacitor relation is <strong>i = C dv<sub>C</sub>/dt</strong>. Under zero
             initial conditions, the impedances are <strong>R</strong>,
             <strong>Ls</strong>, and <strong>1/(Cs)</strong>. The voltage divider
-            gives <strong>V_C/V_in = 1/(LCsÂ² + RCs + 1)</strong>.
+            gives <strong>V<sub>C</sub>/V<sub>in</sub> = 1/(LCs² + RCs + 1)</strong>.
           </p>
           <p class="small">
             The page integrates the current and capacitor voltage directly. It
@@ -184,7 +184,7 @@
       </main>
 
       <footer class="lab-footer">
-        <p>Chapter 7 Â· Figure 7.2 experiment Â· offline, deterministic, no AI. Illustrative electrical model, not a controller design.</p>
+        <p>Chapter 7 · Figure 7.2 experiment · offline, deterministic, no AI. Illustrative electrical model, not a controller design.</p>
       </footer>
     </div>
     <script src="../shared/lab-ui.js"></script>

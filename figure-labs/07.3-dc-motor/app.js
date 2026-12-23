@@ -96,12 +96,12 @@
   }
 
   function writeReadouts(result) {
-    controls.resistanceValue.textContent = `${formatNumber(result.resistanceOhm, 1)} Î©`;
+    controls.resistanceValue.textContent = `${formatNumber(result.resistanceOhm, 1)} Ω`;
     controls.inductanceValue.textContent = `${formatNumber(result.inductanceH, 1)} H`;
-    controls.inertiaValue.textContent = `${formatNumber(result.inertiaKgM2, 3)} kgÂ·mÂ²`;
-    controls.dampingValue.textContent = `${formatNumber(result.damping, 3)} NÂ·mÂ·s/rad`;
+    controls.inertiaValue.textContent = `${formatNumber(result.inertiaKgM2, 3)} kg·m²`;
+    controls.dampingValue.textContent = `${formatNumber(result.damping, 3)} N·m·s/rad`;
     controls.voltageValue.textContent = `${formatNumber(result.voltageV, 0)} V`;
-    controls.loadValue.textContent = `${formatNumber(result.loadTorqueNm, 2)} NÂ·m`;
+    controls.loadValue.textContent = `${formatNumber(result.loadTorqueNm, 2)} N·m`;
     controls.transferVoltage.textContent = result.transferFunctionVoltage;
     controls.transferLoad.textContent = result.transferFunctionLoad;
     controls.tauE.textContent = `${formatNumber(result.electricalTimeConstant, 3)} s`;
@@ -112,10 +112,10 @@
     controls.tach.textContent = `${formatNumber(result.tachometerV, 3)} V`;
     controls.finalSpeed.textContent = `${formatNumber(result.finalSample.speedRadPerS, 3)} rad/s`;
     controls.caption.textContent =
-      `Ideal DC motor with R = ${result.resistanceOhm.toFixed(1)} Î©, L = ${result.inductanceH.toFixed(1)} H, ` +
-      `J = ${result.inertiaKgM2.toFixed(3)} kgÂ·mÂ², b = ${result.damping.toFixed(3)} NÂ·mÂ·s/rad, ` +
+      `Ideal DC motor with R = ${result.resistanceOhm.toFixed(1)} Ω, L = ${result.inductanceH.toFixed(1)} H, ` +
+      `J = ${result.inertiaKgM2.toFixed(3)} kg·m², b = ${result.damping.toFixed(3)} N·m·s/rad, ` +
       `K_t = ${result.fixed.torqueConstant}, K_e = ${result.fixed.backEmfConstant}. ` +
-      `D(s) = ${result.denominator.s2.toFixed(4)} sÂ² + ${result.denominator.s1.toFixed(4)} s + ${result.denominator.s0.toFixed(4)}. ` +
+      `D(s) = ${result.denominator.s2.toFixed(4)} s² + ${result.denominator.s1.toFixed(4)} s + ${result.denominator.s0.toFixed(4)}. ` +
       `Steady speed ${result.steadySpeed.toFixed(3)} rad/s; tachometer ${result.tachometerV.toFixed(3)} V. ` +
       "Voltage and load torque are steps from rest; the curve is a finite-step illustration, not a measurement.";
   }
@@ -174,7 +174,7 @@
     parts.push(
       rectBox(55, 120, 320, 82, { fill: COLORS.tealSoft, stroke: COLORS.teal, strokeWidth: 1.4, rx: 10 }),
       svgText(70, 148, "Electrical port", { fontSize: 15, weight: 700, fill: COLORS.tealDark }),
-      svgText(70, 178, "L di/dt + R i + K_e Ï‰ = v", { fontSize: 15, fill: COLORS.body }),
+      svgText(70, 178, "L di/dt + R i + K_e ω = v", { fontSize: 15, fill: COLORS.body }),
       `<line x1="20" y1="161" x2="55" y2="161" stroke="${COLORS.teal}" stroke-width="1.6" marker-end="url(#arrow-teal)"/>`,
       svgText(18, 148, "v", { fontSize: 16, weight: 700, fill: COLORS.tealDark }),
       `<line x1="375" y1="161" x2="410" y2="161" stroke="${COLORS.teal}" stroke-width="1.6" marker-end="url(#arrow-teal)"/>`,
@@ -186,20 +186,20 @@
       `<line x1="150" y1="202" x2="150" y2="318" stroke="${COLORS.amber}" stroke-width="1.6" marker-end="url(#arrow-amber)"/>`,
       svgText(160, 270, "T_e = K_t i", { fontSize: 14, fill: COLORS.amber }),
       `<line x1="300" y1="318" x2="300" y2="202" stroke="${COLORS.coral}" stroke-width="1.6" marker-end="url(#arrow-coral)"/>`,
-      svgText(310, 270, "K_e Ï‰", { fontSize: 14, fill: COLORS.coral }),
+      svgText(310, 270, "K_e ω", { fontSize: 14, fill: COLORS.coral }),
     );
 
     // Mechanical-port block.
     parts.push(
       rectBox(55, 320, 320, 82, { fill: COLORS.amberSoft, stroke: COLORS.amber, strokeWidth: 1.4, rx: 10 }),
       svgText(70, 348, "Mechanical port", { fontSize: 15, weight: 700, fill: COLORS.amber }),
-      svgText(70, 378, "J dÏ‰/dt + b Ï‰ = T_e âˆ’ T_L", { fontSize: 15, fill: COLORS.body }),
+      svgText(70, 378, "J dω/dt + b ω = T_e − T_L", { fontSize: 15, fill: COLORS.body }),
       `<line x1="20" y1="361" x2="55" y2="361" stroke="${COLORS.coral}" stroke-width="1.6" marker-end="url(#arrow-coral)"/>`,
       svgText(18, 348, "T_L", { fontSize: 16, weight: 700, fill: COLORS.coral }),
       `<line x1="375" y1="361" x2="410" y2="361" stroke="${COLORS.amber}" stroke-width="1.6" marker-end="url(#arrow-amber)"/>`,
-      svgText(393, 348, "Ï‰", { fontSize: 16, weight: 700, fill: COLORS.amber }),
-      svgText(55, 465, "Tachometer: v_tach = K_s Ï‰", { fontSize: 14, fill: COLORS.body }),
-      svgText(55, 490, `K_t = ${result.fixed.torqueConstant} NÂ·m/A,  K_e = ${result.fixed.backEmfConstant} VÂ·s/rad,  K_s = ${result.fixed.tachometerGain} VÂ·s/rad`, { fontSize: 13, fill: COLORS.muted }),
+      svgText(393, 348, "ω", { fontSize: 16, weight: 700, fill: COLORS.amber }),
+      svgText(55, 465, "Tachometer: v_tach = K_s ω", { fontSize: 14, fill: COLORS.body }),
+      svgText(55, 490, `K_t = ${result.fixed.torqueConstant} N·m/A,  K_e = ${result.fixed.backEmfConstant} V·s/rad,  K_s = ${result.fixed.tachometerGain} V·s/rad`, { fontSize: 13, fill: COLORS.muted }),
       svgText(55, 535, `L/R = ${result.electricalTimeConstant.toFixed(3)} s`, { fontSize: 14, fill: COLORS.body }),
       svgText(190, 535, `J/b = ${result.mechanicalTimeConstant === null ? "undefined" : `${result.mechanicalTimeConstant.toFixed(3)} s`}`, { fontSize: 14, fill: COLORS.body }),
     );
@@ -230,7 +230,7 @@
       `<line x1="${plotLeft}" y1="${yForSpeed(result.steadySpeed).toFixed(2)}" x2="${plotLeft + plotWidth}" y2="${yForSpeed(result.steadySpeed).toFixed(2)}" stroke="${COLORS.muted}" stroke-width="1" stroke-dasharray="5 4"/>`,
       `<path d="${pathFor("speedRadPerS")}" fill="none" stroke="${COLORS.amber}" stroke-width="2.4"/>`,
       svgText(plotLeft + plotWidth / 2, plotTop + plotHeight + 44, "Time t (s)", { fontSize: 14, anchor: "middle", fill: COLORS.body }),
-      `<text x="${plotLeft - 35}" y="${plotTop + plotHeight / 2}" font-size="13" fill="${COLORS.body}" text-anchor="middle" transform="rotate(-90 ${plotLeft - 35} ${plotTop + plotHeight / 2})">Ï‰ (rad/s)</text>`,
+      `<text x="${plotLeft - 35}" y="${plotTop + plotHeight / 2}" font-size="13" fill="${COLORS.body}" text-anchor="middle" transform="rotate(-90 ${plotLeft - 35} ${plotTop + plotHeight / 2})">ω (rad/s)</text>`,
       svgText(plotLeft, 530, `Steady speed = ${result.steadySpeed.toFixed(2)} rad/s; the dashed line marks that value.`, { fontSize: 14, fill: COLORS.muted }),
     );
 

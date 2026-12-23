@@ -37,8 +37,8 @@ test("the motor model identifies Figure 7.3 and exports the required API", () =>
 test("the default motor transfer functions and steady speed match the figure", () => {
   const result = model.analyze(model.DEFAULTS);
 
-  assert.equal(result.transferFunctionVoltage, "0.1 / (0.0100 sÂ² + 0.0500 s + 0.0500)");
-  assert.equal(result.transferFunctionLoad, "âˆ’(0.5 s + 2.0) / (0.0100 sÂ² + 0.0500 s + 0.0500)");
+  assert.equal(result.transferFunctionVoltage, "0.1 / (0.0100 s² + 0.0500 s + 0.0500)");
+  assert.equal(result.transferFunctionLoad, "−(0.5 s + 2.0) / (0.0100 s² + 0.0500 s + 0.0500)");
   assert.deepEqual(result.denominator, { s2: 0.01, s1: 0.05, s0: 0.05 });
   closeTo(result.steadySpeed, 24, 9);
   closeTo(result.tachometerV, 4.8, 9);
