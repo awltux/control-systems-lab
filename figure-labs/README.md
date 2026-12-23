@@ -8,6 +8,8 @@ Open a page directly:
 - [Experiment 1.2 — Open loop versus feedback](01.2-open-vs-feedback/index.html)
 - [Experiment 2.1 — The design cycle and its evidence](02.1-design-cycle/index.html)
 - [Experiment 2.2 — The specification ladder](02.2-specification-ladder/index.html)
+- [Experiment 3.1 — Motor loop signals](03.1-loop-signals/index.html)
+- [Experiment 3.2 — Feedback and feedforward](03.2-feedforward/index.html)
 - [Experiment 12.1 — The first-order step response](12.1-first-order-step-response/index.html)
 
 ## Purpose
@@ -38,7 +40,7 @@ No external libraries, fonts, images, modules or network resources are used.
 
 ## Model and display rules
 
-- Each model reports its ID and version; the Chapter 1, Chapter 2, and Chapter 12 labs use `fig-1.1` through `fig-12.1`.
+- Each model reports its ID and version; the Chapter 1, Chapter 2, Chapter 3, and Chapter 12 labs use `fig-1.1` through `fig-12.1`.
 - The Figure preset must reproduce the static figure's key reported behaviour. The page can show more detail than the static figure, but should not contradict it.
 - Each live image must be pinnable to the top of the viewport while the controls scroll beneath it. The image itself and its pin/unpin control stay visible; on narrow screens the image is placed before the controls so pinning works in the same way.
 - The page must work by opening `index.html` directly with `file://`.

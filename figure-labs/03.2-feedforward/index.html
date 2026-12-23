@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta
+      name="description"
+      content="An offline topology check for Figure 3.2: the greenhouse feedback and feedforward example. Switch the temperature feedback, door-state feedforward, door measurement, and feedforward sign, and see the active paths, coverage, and warnings. No time response and no controller gain is modeled."
+    >
+    <title>Experiment 3.2 — Feedback and feedforward</title>
+    <link rel="stylesheet" href="../shared/lab.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to the experiment</a>
+
+    <div class="lab-shell">
+      <header class="lab-hero">
+        <p class="eyebrow">Chapter 3 · Figure 3.2 experiment</p>
+        <h1>Feedback and feedforward</h1>
+        <p class="lede">
+          This is a static topology check of the Figure 3.2 greenhouse example,
+          not a dynamic simulation. The temperature feedback loop runs from the
+          reference temperature through the comparator, controller,
+          actuator/heater, plant/greenhouse, and output temperature, with a
+          temperature sensor and measurement returning to the comparator. A
+          door opening is the load disturbance; a door-state sensor measures
+          the door state, and the feedforward model predicts the heat loss and
+          drives the actuator/plant input. The Figure 3.2 preset has feedback, feedforward, the door
+          measured, and the correct sign. Switch a path or the sign to see
+          which paths are active, whether the known door disturbance is
+          covered, what remains for feedback, and any warnings. No time
+          response, controller gain, or controller rule is modeled. Use “Pin
+          image to top” to keep the diagram in view while you change the
+          topology.
+        </p>
+        <div class="badge-row" aria-label="Experiment properties">
+          <span class="badge">Runs offline</span>
+          <span class="badge">No AI required</span>
+          <span class="badge">Topology check</span>
+          <span class="badge">No time response</span>
+        </div>
+      </header>
+
+      <main id="main" class="lab-main">
+        <noscript>
+          <p class="noscript">
+            This experiment needs JavaScript. It makes no network requests and
+            stores no data. The static Figure 3.2 in the book still works
+            without it.
+          </p>
+        </noscript>
+
+        <div class="experiment-layout">
+          <section class="panel pin-target" aria-labelledby="diagram-heading">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">Live topology view</p>
+                <h2 id="diagram-heading">The greenhouse paths</h2>
+              </div>
+              <button id="pin-image" class="pin-button" type="button" aria-pressed="false">Pin image to top</button>
+            </div>
+            <svg
+              id="diagram"
+              class="diagram"
+              viewBox="0 0 900 600"
+              role="img"
+              aria-labelledby="diagram-title diagram-desc"
+            ></svg>
+            <p id="diagram-caption" class="diagram-caption"></p>
+            <p id="live-summary" class="visually-hidden" aria-live="polite"></p>
+          </section>
+
+          <aside class="panel controls-panel" aria-labelledby="controls-heading">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">Topology check</p>
+                <h2 id="controls-heading">Change the paths</h2>
+              </div>
+            </div>
+
+            <p class="small">
+              The greenhouse and its components are fixed. These controls
+              switch the information paths and the feedforward sign. They do
+              not simulate the temperature or choose a controller gain.
+            </p>
+
+            <div class="field" role="group" aria-labelledby="paths-label">
+              <p id="paths-label" class="field-label">Paths</p>
+              <label class="check-row" for="feedback">
+                <input id="feedback" type="checkbox" checked>
+                <span>
+                  Temperature feedback
+                  <small>Return the measured temperature to the comparator.</small>
+                </span>
+              </label>
+              <label class="check-row" for="feedforward">
+                <input id="feedforward" type="checkbox" checked>
+                <span>
+                  Door-state feedforward
+                  <small>Use the measured door state to drive the actuator/plant input.</small>
+                </span>
+              </label>
+              <label class="check-row" for="door-measured">
+                <input id="door-measured" type="checkbox" checked>
+                <span>
+                  Door state measured
+                  <small>The door-state sensor supplies the feedforward input. Without it, feedforward has no input.</small>
+                </span>
+              </label>
+            </div>
+
+            <div class="field">
+              <span id="feedforward-sign-label" class="field-label">Feedforward sign</span>
+              <div
+                class="segmented two-up"
+                role="radiogroup"
+                aria-labelledby="feedforward-sign-label"
+                aria-describedby="feedforward-sign-help"
+              >
+                <label>
+                  <input type="radio" name="feedforwardSign" value="correct" checked>
+                  <span>Correct</span>
+                </label>
+                <label>
+                  <input type="radio" name="feedforwardSign" value="reversed">
+                  <span>Reversed</span>
+                </label>
+              </div>
+              <p id="feedforward-sign-help" class="field-help">
+                Correct sign: the feedforward action opposes the door opening.
+                Reversed sign: it adds to the door disturbance instead of
+                opposing it. No controller gain is part of this choice.
+              </p>
+            </div>
+
+            <div class="preset-grid" aria-label="Presets">
+              <button class="button preset-button" type="button" data-preset="figure">
+                <strong>Figure 3.2</strong>
+                <small>Feedback, feedforward, door measured, correct sign.</small>
+              </button>
+              <button class="button preset-button" type="button" data-preset="feedbackOnly">
+                <strong>Feedback only</strong>
+                <small>Feedback on, feedforward off; the door state is still measured.</small>
+              </button>
+              <button class="button preset-button" type="button" data-preset="feedforwardOnly">
+                <strong>Feedforward only</strong>
+                <small>Feedforward on with the door measured; feedback off.</small>
+              </button>
+              <button class="button preset-button" type="button" data-preset="both">
+                <strong>Both paths</strong>
+                <small>Feedback and feedforward active with the door measured and the correct sign.</small>
+              </button>
+              <button class="button preset-button" type="button" data-preset="doorNotMeasured">
+                <strong>Door not measured</strong>
+                <small>Feedforward has no input and is inactive; the door opening is left to feedback.</small>
+              </button>
+              <button class="button preset-button" type="button" data-preset="reversedSign">
+                <strong>Reversed sign</strong>
+                <small>Feedforward adds to the door disturbance instead of opposing it.</small>
+              </button>
+            </div>
+
+            <div class="button-row">
+              <button id="reset" class="button button-primary" type="button">
+                Reset to Figure 3.2
+              </button>
+            </div>
+          </aside>
+        </div>
+
+        <div class="results-grid">
+          <section class="panel" aria-labelledby="path-check-heading">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">Check the topology</p>
+                <h2 id="path-check-heading">Active paths and coverage</h2>
+              </div>
+            </div>
+            <div class="status-box">
+              <span
+                id="path-status"
+                class="status-badge"
+                data-loop="closed-loop"
+              >Both paths active</span>
+              <ul class="checklist">
+                <li>
+                  <span>Feedback path</span>
+                  <span id="check-feedback" class="check-value" data-value="yes">—</span>
+                </li>
+                <li>
+                  <span>Feedforward path</span>
+                  <span id="check-feedforward" class="check-value" data-value="yes">—</span>
+                </li>
+                <li>
+                  <span>Feedforward sign</span>
+                  <span id="check-sign" class="check-value" data-value="yes">—</span>
+                </li>
+                <li>
+                  <span>Door state</span>
+                  <span id="check-door" class="check-value" data-value="yes">—</span>
+                </li>
+                <li>
+                  <span>Known door disturbance covered</span>
+                  <span id="check-covered" class="check-value" data-value="yes">—</span>
+                </li>
+                <li>
+                  <span>Active paths</span>
+                  <span id="check-active-paths" class="check-value" data-value="yes">—</span>
+                </li>
+              </ul>
+              <p id="status-detail" class="small"></p>
+              <p id="warnings" class="note quiet">No warnings.</p>
+            </div>
+            <p class="small">
+              The known door disturbance is covered only when feedforward is
+              on, the door state is measured, and the feedforward sign is
+              correct. Feedback remains the fallback for other disturbances
+              and model error.
+            </p>
+          </section>
+
+          <section class="panel" aria-labelledby="remaining-heading">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">After the known disturbance</p>
+                <h2 id="remaining-heading">What remains for feedback</h2>
+              </div>
+            </div>
+            <p id="what-remains"></p>
+            <p id="message" class="small"></p>
+            <p class="note quiet">
+              This is a topology check. No time response, controller gain, or
+              controller rule is modeled, and no controller action or new
+              steady state is claimed.
+            </p>
+          </section>
+        </div>
+
+        <section class="panel" aria-labelledby="notice-heading">
+          <h2 id="notice-heading">What to notice</h2>
+          <ul>
+            <li>The Figure 3.2 example has both paths active: temperature feedback and door-state feedforward, with the door measured and the correct sign.</li>
+            <li>Feedforward acts on the known door opening. It does not replace feedback for other disturbances or for model error.</li>
+            <li>Feedback alone sees the door opening only after the temperature changes. It then works to remove the error.</li>
+            <li>Feedforward alone covers the measured door opening but has no temperature measurement to correct other disturbances.</li>
+            <li>If feedforward is on but the door state is not measured, the feedforward path has no input and is inactive. The page issues a warning.</li>
+            <li>If the feedforward sign is reversed, the feedforward action adds to the door disturbance instead of opposing it. The page issues a warning.</li>
+            <li>The controller is a block only. No controller gain or controller rule is chosen, and no time response is simulated.</li>
+          </ul>
+        </section>
+
+        <details class="details">
+          <summary>How this topology check works</summary>
+          <p>
+            The temperature feedback loop compares the measured temperature
+            with the reference. Its controller block, drive path, and
+            greenhouse are shown, but the page does not calculate a temperature
+            or a time response. The controller is a block only: no controller
+            gain or controller rule is chosen.
+          </p>
+          <p>
+            The door opening is the load disturbance at the greenhouse. A
+            door-state sensor measures the door state, and the feedforward block uses
+            that measurement to drive the actuator/plant input. The feedforward
+            action is active only when the feedforward path is on and the door
+            state is measured. With the correct sign it opposes the door
+            opening; with the reversed sign it adds to the door disturbance
+            rather than opposing it.
+          </p>
+          <p>
+            The known door disturbance is covered by feedforward only when the
+            path is active and the sign is correct. What remains for feedback
+            is the door opening when it is not covered, plus other disturbances
+            and model error. If feedback is off, those remaining effects are
+            uncorrected. If feedforward is on but the door state is not
+            measured, the feedforward path has no input and is inactive; the
+            page warns about that rather than inventing a feedforward action.
+          </p>
+          <p class="small">
+            The Figure 3.2 preset matches the static example: temperature
+            feedback, door-state feedforward, the door measured, and the
+            correct feedforward sign. The feedback-only, feedforward-only,
+            both-paths, door-not-measured, and reversed-sign presets are
+            topology comparisons. No controller gain, controller rule, or time
+            response is added by any preset.
+          </p>
+        </details>
+
+        <p class="note quiet">
+          This is a static topology check. The page does not claim that a
+          controller action has occurred, that the greenhouse has reached a new
+          steady state, or that either path has a time response.
+        </p>
+      </main>
+
+      <footer class="lab-footer">
+        <p>
+          Chapter 3 · Figure 3.2 experiment · offline, deterministic, no AI.
+          The static figure and the chapter's text remain the main route.
+        </p>
+      </footer>
+    </div>
+
+    <script src="../shared/lab-ui.js"></script>
+    <script src="model.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
