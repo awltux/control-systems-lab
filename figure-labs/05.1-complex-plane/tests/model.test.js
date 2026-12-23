@@ -128,11 +128,33 @@ test("the page is offline and has no AI or network dependency", () => {
 test("the complex plane labels the Re and Im axes at their positive ends", () => {
   const app = read("../app.js");
 
-  assert.match(app, /svgText\(plotLeft \+ plotSize \+ 18, centerY \+ 5, "Re"/);
+  assert.match(app, /svgText\(plotLeft \+ plotSize \+ 8, centerY - 10, "Re"/);
   assert.match(app, /svgText\(centerX - 12, plotTop \+ 18, "Im"/);
   assert.match(app, /svgText\(centerX \+ 12, centerY \+ 20, "0"/);
   assert.match(app, /marker-end="url\(#axis-arrow\)"/);
   assert.doesNotMatch(app, /"Real axis"|"Imaginary axis"/);
+});
+
+test("the figure maps the complex-number formulas onto the plane", () => {
+  const app = read("../app.js");
+
+  [
+    "Formula map",
+    "z = a + jb",
+    "|z| = √(a² + b²)",
+    "φ = arg z",
+    "z = |z|(cos φ + j sin φ)",
+    "jz = −b + ja",
+    "z̄ = a − jb",
+    "z z̄ = |z|²",
+  ].forEach(function (formula) {
+    assert.ok(app.includes(formula), `missing formula: ${formula}`);
+  });
+  assert.match(app, /svgText\(zX, centerY - 8, "a"/);
+  assert.match(app, /svgText\(centerX - 12, zY \+ 5, "b"/);
+  assert.match(app, /svgText\(magnitudeLabelX, magnitudeLabelY, "\|z\|"/);
+  assert.match(app, /"φ",/);
+  assert.match(app, /"z̄"/);
 });
 
 test("the page has labelled controls, readouts, and the shared pin", () => {
@@ -157,6 +179,7 @@ test("the page has labelled controls, readouts, and the shared pin", () => {
   assert.match(page, /id="quadrant-value"/);
   assert.match(page, /id="polar-value"/);
   assert.match(page, /id="jz-value"/);
+  assert.match(page, /id="conjugate-value"/);
   assert.match(page, /id="reset"/);
   assert.match(page, /<noscript>/);
   Object.keys(model.PRESETS).forEach(function (key) {

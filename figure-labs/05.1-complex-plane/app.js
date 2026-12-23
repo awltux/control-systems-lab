@@ -18,6 +18,7 @@
     quadrant: document.getElementById("quadrant-value"),
     polar: document.getElementById("polar-value"),
     jz: document.getElementById("jz-value"),
+    conjugate: document.getElementById("conjugate-value"),
     caption: document.getElementById("diagram-caption"),
   };
 
@@ -97,12 +98,18 @@
     controls.jz.textContent = `${formatNumber(result.jz.real, 1)} ${
       result.jz.imag < 0 ? "−" : "+"
     } ${formatNumber(Math.abs(result.jz.imag), 1)}j`;
+    controls.conjugate.textContent = `${formatNumber(result.conjugate.real, 1)} ${
+      result.conjugate.imag < 0 ? "−" : "+"
+    } ${formatNumber(Math.abs(result.conjugate.imag), 1)}j`;
     controls.caption.textContent =
       "The horizontal axis is Re and the vertical axis is Im. " +
+      "The dashed projections mark a and b. " +
       `z = ${result.real.toFixed(1)} + ${result.imag.toFixed(1)}j has magnitude ` +
       `${result.magnitude.toFixed(3)} and phase ${result.phaseText}. ` +
       `jz is ${result.jz.real.toFixed(1)} + ${result.jz.imag.toFixed(1)}j, ` +
-      "a 90° rotation with the same magnitude.";
+      "a 90° rotation with the same magnitude. " +
+      `z̄ is ${result.conjugate.real.toFixed(1)} + ${result.conjugate.imag.toFixed(1)}j, ` +
+      "the reflection across the real axis.";
   }
 
   function renderDiagram(result) {
@@ -126,9 +133,11 @@
 
     const zPath = `M ${xFor(result.real).toFixed(2)} ${yFor(result.imag).toFixed(2)}`;
     const jzPath = `M ${xFor(result.jz.real).toFixed(2)} ${yFor(result.jz.imag).toFixed(2)}`;
+    const angle = result.angleRad || 0;
+    const zX = xFor(result.real);
+    const zY = yFor(result.imag);
     const phaseArcPoints = [];
     if (result.phaseDeg !== null) {
-      const angle = (result.angleRad || 0);
       for (let index = 0; index <= 24; index += 1) {
         const fraction = index / 24;
         const current = angle * fraction;
@@ -141,9 +150,12 @@
     const description =
       `Complex plane with horizontal Re axis and vertical Im axis. ` +
       `z = ${result.real.toFixed(1)} + ${result.imag.toFixed(1)}j. ` +
+      `Dashed projections mark the real part a and imaginary part b. ` +
       `The vector has magnitude ${result.magnitude.toFixed(3)} and phase ` +
       `${result.phaseText}. The rotated vector jz is ` +
-      `${result.jz.real.toFixed(1)} + ${result.jz.imag.toFixed(1)}j.`;
+      `${result.jz.real.toFixed(1)} + ${result.jz.imag.toFixed(1)}j. ` +
+      `The conjugate z bar is ${result.conjugate.real.toFixed(1)} + ` +
+      `${result.conjugate.imag.toFixed(1)}j, the reflection across the real axis.`;
 
     const parts = [
       `<title id="diagram-title">Complex plane: z and its rotation jz</title>`,
@@ -190,7 +202,7 @@
     }
 
     parts.push(
-      svgText(plotLeft + plotSize + 18, centerY + 5, "Re", {
+      svgText(plotLeft + plotSize + 8, centerY - 10, "Re", {
         fontSize: 13,
         anchor: "start",
         weight: 700,
@@ -208,29 +220,94 @@
       }),
     );
 
+    if (result.magnitude > 0) {
+      if (Math.abs(result.real) > 1e-9) {
+        parts.push(
+          `<line x1="${zX.toFixed(2)}" y1="${zY.toFixed(2)}" x2="${zX.toFixed(2)}" y2="${centerY}" stroke="${COLORS.muted}" stroke-width="1" stroke-dasharray="3 4"/>`,
+          svgText(zX, centerY - 8, "a", {
+            fontSize: 12,
+            anchor: "middle",
+            fill: COLORS.body,
+          }),
+        );
+      }
+      if (Math.abs(result.imag) > 1e-9) {
+        parts.push(
+          `<line x1="${zX.toFixed(2)}" y1="${zY.toFixed(2)}" x2="${centerX}" y2="${zY.toFixed(2)}" stroke="${COLORS.muted}" stroke-width="1" stroke-dasharray="3 4"/>`,
+          svgText(centerX - 12, zY + 5, "b", {
+            fontSize: 12,
+            anchor: "end",
+            fill: COLORS.body,
+          }),
+        );
+      }
+    }
+
     if (phaseArcPoints.length > 0) {
       parts.push(
         `<path d="${phaseArcPoints.join(" ")}" fill="none" stroke="${COLORS.amber}" stroke-width="1.5"/>`,
       );
+      if (Math.abs(angle) > 0.01) {
+        parts.push(
+          svgText(
+            centerX + 76 * Math.cos(angle / 2),
+            centerY - 76 * Math.sin(angle / 2),
+            "φ",
+            {
+              fontSize: 13,
+              anchor: "middle",
+              weight: 700,
+              fill: COLORS.amber,
+            },
+          ),
+        );
+      }
     }
 
     if (result.magnitude > 0) {
+      const midpointX = (centerX + zX) / 2;
+      const midpointY = (centerY + zY) / 2;
+      const magnitudeLabelX = midpointX - 14 * Math.sin(angle);
+      const magnitudeLabelY = midpointY - 14 * Math.cos(angle);
+      const jzX = xFor(result.jz.real);
+      const jzY = yFor(result.jz.imag);
+      const zbarX = xFor(result.conjugate.real);
+      const zbarY = yFor(result.conjugate.imag);
+
       parts.push(
-        `<line x1="${centerX}" y1="${centerY}" x2="${xFor(result.real).toFixed(2)}" y2="${yFor(result.imag).toFixed(2)}" stroke="${COLORS.teal}" stroke-width="3"/>`,
-        `<circle cx="${xFor(result.real).toFixed(2)}" cy="${yFor(result.imag).toFixed(2)}" r="5" fill="${COLORS.teal}"/>`,
-        svgText(xFor(result.real) + 9, yFor(result.imag) - 9, "z", {
+        `<line x1="${centerX}" y1="${centerY}" x2="${zX.toFixed(2)}" y2="${zY.toFixed(2)}" stroke="${COLORS.teal}" stroke-width="3"/>`,
+        `<circle cx="${zX.toFixed(2)}" cy="${zY.toFixed(2)}" r="5" fill="${COLORS.teal}"/>`,
+        svgText(zX + 9, zY - 9, "z", {
           fontSize: 16,
           weight: 700,
           fill: COLORS.tealDark,
         }),
-        `<line x1="${centerX}" y1="${centerY}" x2="${xFor(result.jz.real).toFixed(2)}" y2="${yFor(result.jz.imag).toFixed(2)}" stroke="${COLORS.amber}" stroke-width="2.2" stroke-dasharray="7 5"/>`,
-        `<circle cx="${xFor(result.jz.real).toFixed(2)}" cy="${yFor(result.jz.imag).toFixed(2)}" r="4" fill="${COLORS.amber}"/>`,
-        svgText(xFor(result.jz.real) + 9, yFor(result.jz.imag) - 9, "jz", {
+        svgText(magnitudeLabelX, magnitudeLabelY, "|z|", {
+          fontSize: 12,
+          anchor: "middle",
+          weight: 700,
+          fill: COLORS.tealDark,
+        }),
+        `<line x1="${centerX}" y1="${centerY}" x2="${jzX.toFixed(2)}" y2="${jzY.toFixed(2)}" stroke="${COLORS.amber}" stroke-width="2.2" stroke-dasharray="7 5"/>`,
+        `<circle cx="${jzX.toFixed(2)}" cy="${jzY.toFixed(2)}" r="4" fill="${COLORS.amber}"/>`,
+        svgText(jzX + 9, jzY - 9, "jz", {
           fontSize: 15,
           weight: 700,
           fill: COLORS.amber,
         }),
       );
+
+      if (Math.abs(result.imag) > 1e-9) {
+        parts.push(
+          `<line x1="${centerX}" y1="${centerY}" x2="${zbarX.toFixed(2)}" y2="${zbarY.toFixed(2)}" stroke="${COLORS.coral}" stroke-width="1.8" stroke-dasharray="3 5"/>`,
+          `<circle cx="${zbarX.toFixed(2)}" cy="${zbarY.toFixed(2)}" r="4" fill="${COLORS.coral}"/>`,
+          svgText(zbarX + 9, zbarY - 9, "z̄", {
+            fontSize: 15,
+            weight: 700,
+            fill: COLORS.coral,
+          }),
+        );
+      }
     } else {
       parts.push(
         svgText(centerX, centerY - 20, "z = 0 (origin)", {
@@ -242,6 +319,39 @@
     }
 
     parts.push(
+      svgText(660, 95, "Formula map", {
+        fontSize: 13,
+        weight: 700,
+        fill: COLORS.tealDark,
+      }),
+      svgText(660, 130, "z = a + jb", {
+        fontSize: 11.5,
+        fill: COLORS.tealDark,
+      }),
+      svgText(660, 164, "|z| = √(a² + b²)", {
+        fontSize: 11.5,
+        fill: COLORS.body,
+      }),
+      svgText(660, 198, "φ = arg z", {
+        fontSize: 11.5,
+        fill: COLORS.body,
+      }),
+      svgText(660, 232, "z = |z|(cos φ + j sin φ)", {
+        fontSize: 11.5,
+        fill: COLORS.tealDark,
+      }),
+      svgText(660, 266, "jz = −b + ja", {
+        fontSize: 11.5,
+        fill: COLORS.amber,
+      }),
+      svgText(660, 300, "z̄ = a − jb", {
+        fontSize: 11.5,
+        fill: COLORS.coral,
+      }),
+      svgText(660, 334, "z z̄ = |z|²", {
+        fontSize: 11.5,
+        fill: COLORS.body,
+      }),
       svgText(24, 540, `|z| = ${result.magnitude.toFixed(3)}`, {
         fontSize: 15,
         fill: COLORS.tealDark,

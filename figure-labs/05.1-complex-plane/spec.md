@@ -11,13 +11,15 @@
 
 ## Purpose
 
-Let the reader see a complex number as a point, read its magnitude and phase,
-and see the 90° rotation caused by multiplication by `j`. The page is an
-optional figure experiment, not a frequency-response, Laplace, or controller
-model.
+Let the reader see a complex number as a point and see how the rectangular,
+magnitude, phase, polar, rotation, and conjugate formulas map onto the complex
+plane. The graph shows the real and imaginary projections, the vector length,
+the phase arc, the 90° rotation `jz`, and the reflected conjugate `z̄`. The page
+is an optional figure experiment, not a frequency-response, Laplace, or
+controller model.
 
 The default is `z = 3 + 2j`: magnitude `√13 ≈ 3.606`, phase about `33.69°`,
-quadrant I, and `jz = -2 + 3j`.
+quadrant I, `jz = -2 + 3j`, and conjugate `z̄ = 3 - 2j`.
 
 ## Controls
 
@@ -39,7 +41,7 @@ The model reports:
 - quadrant or axis label;
 - polar form `|z| ∠ φ`;
 - the rotated vector `jz = −b + ja`; and
-- the conjugate `a − jb` (used in the model's checks).
+- the conjugate `z̄ = a − jb`.
 
 At the origin `(0, 0)`, the magnitude is 0 and the phase is undefined/null. The
 page does not invent a direction. On an axis the phase is reported correctly:
@@ -54,12 +56,14 @@ function, or a controller.
 
 The pinned SVG shows the complex plane with the positive ends of the axes
 labelled **Re** (horizontal) and **Im** (vertical), arrowheads on those positive
-ends, and a **0** at the origin. It also shows the vector `z`, the rotated vector
-`jz`, a phase arc, and the numeric readouts. The caption and accessible
-description repeat the axis and key values. The live region announces the model
-summary. Controls are labelled, the preset and reset are native buttons, and the
-pin control uses `aria-pressed`. The page has a no-script fallback and works from
-`file://`.
+ends, and a **0** at the origin. It marks the dashed projections `a` and `b`,
+labels the vector length `|z|`, labels the phase arc `φ`, and shows the vectors
+`z`, `jz`, and `z̄`. A **Formula map** on the right repeats the rectangular,
+magnitude, phase, polar, rotation, conjugate, and product relations against the
+same symbols. The caption and accessible description repeat the axis, formula,
+and key values. The live region announces the model summary. Controls are
+labelled, the preset and reset are native buttons, and the pin control uses
+`aria-pressed`. The page has a no-script fallback and works from `file://`.
 
 ## Tests
 
@@ -68,10 +72,11 @@ node --test figure-labs/05.1-complex-plane/tests/model.test.js
 ```
 
 The tests cover model identity/defaults, magnitude and phase in all quadrants,
-axes, the origin, `jz`, presets, clamping, determinism/non-mutation, offline/
-no-network/no-storage/no-AI rules, labelled controls, readouts, the live region,
-the pin control, the SVG title/description, the Re/Im end labels with arrowheads
-and origin 0, and no duplicate ids.
+axes, the origin, `jz`, the conjugate, presets, clamping, determinism/non-
+mutation, offline/no-network/no-storage/no-AI rules, labelled controls, the
+conjugate readout, the live region, the pin control, the SVG title/description,
+the Re/Im end labels with arrowheads and origin 0, the `a`/`b` projections,
+`|z|`, `φ`, the formula map, and no duplicate ids.
 
 ## Boundaries
 

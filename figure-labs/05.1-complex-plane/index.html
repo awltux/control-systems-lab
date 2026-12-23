@@ -21,9 +21,10 @@
         <p class="lede">
           A complex number z = a + jb is a point in a plane. Its distance from the
           origin is the magnitude and its angle is the phase. Set the real and
-          imaginary parts and watch the vector and its rotation by j. The page
-          reports the polar form, quadrant, and jz. This is a complex-number
-          illustration, not a frequency-response or controller model.
+          imaginary parts and watch the vector, its rectangular projections, its
+          rotation by j, and its conjugate. The page reports the rectangular,
+          polar, magnitude, phase, quadrant, jz, and conjugate values. This is a
+          complex-number illustration, not a frequency-response or controller model.
         </p>
         <div class="badge-row" aria-label="Experiment properties">
           <span class="badge">Runs offline</span>
@@ -182,6 +183,10 @@
                   <th scope="row">jz</th>
                   <td class="value" id="jz-value">—</td>
                 </tr>
+                <tr>
+                  <th scope="row">Conjugate z̄</th>
+                  <td class="value" id="conjugate-value">—</td>
+                </tr>
               </tbody>
             </table>
             <p id="readout-note" class="small">
@@ -194,7 +199,9 @@
             <h2 id="notice-heading">What to notice</h2>
             <ul>
               <li>Magnitude is the distance from the origin; phase is the angle from the positive real axis.</li>
+              <li>The dashed projections mark the real part a and imaginary part b of z.</li>
               <li>Multiplying by j swaps the components and rotates the vector by 90°.</li>
+              <li>The conjugate z̄ = a − jb reflects the vector across the real axis.</li>
               <li>A point on an axis has a 0°, 90°, 180°, or −90° phase; the origin has no phase.</li>
               <li>The rectangular and polar forms describe the same point.</li>
               <li>The equation for a complex number here is a representation, not a time response.</li>
