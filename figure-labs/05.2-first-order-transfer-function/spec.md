@@ -63,8 +63,10 @@ impulse-response formula. The time window is `5/a`, with 401 samples. The two
 curves should agree as the time step is reduced. The displayed time axis is fixed
 at the maximum window for the selected mode—5 s for the RC network and 1000 s for
 the tank—so changing the pole changes the visible width of the response instead of
-rescaling the axis. The response window still ends at `5/a`; a dashed marker shows
-that end when it is inside the fixed axis.
+rescaling the axis. The pole-zero real axis is also fixed at the maximum pole
+magnitude for the mode—100 s⁻¹ for the RC network and 0.05 s⁻¹ for the tank—so
+changing the pole moves it along a common scale. The response window still ends at
+`5/a`; a dashed marker shows that end when it is inside the fixed time axis.
 
 No time constant, Chapter 12 landmarks, controller, delay, saturation, noise,
 or real hardware is modeled.
@@ -74,8 +76,9 @@ or real hardware is modeled.
 The pinned SVG contains a pole-zero map and a response plot. The pole-zero map
 uses the real `s` axis and marks the single pole; no finite zero is present. The
 response plot shows the inverse-Laplace curve and the direct simulation with
-different line styles. The time axis is fixed at the mode maximum, and a dashed
-marker shows the `5/a` window when it ends before the axis maximum. Readouts show
+different line styles. The time axis and the pole-zero real axis are fixed at the
+mode maxima, and a dashed marker shows the `5/a` window when it ends before the
+time-axis maximum. Readouts show
 the transfer function, pole, zero status,
 properness, DC gain, final step, impulse peak, and the two end values. The
 accessible description and visible caption repeat the key values; the live

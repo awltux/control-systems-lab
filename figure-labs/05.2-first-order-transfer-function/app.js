@@ -153,7 +153,8 @@
       `is ${result.finalSample.analytic.toFixed(4)} ${result.outputUnit}, while the ` +
       `direct simulation gives ${result.finalSample.direct.toFixed(4)} ${result.outputUnit}. ` +
       `The time axis is fixed at ${result.axisDurationS.toFixed(2)} s for this mode, ` +
-      `so the plotted response window ends at ${result.durationS.toFixed(2)} s.`;
+      `and the pole-zero real axis is fixed at ${result.axisA.toFixed(2)} s⁻¹; the plotted ` +
+      `response window ends at ${result.durationS.toFixed(2)} s.`;
   }
 
   function renderDiagram(result) {
@@ -167,15 +168,15 @@
     const responseTop = 100;
     const responseWidth = 440;
     const responseHeight = 330;
-    const a = result.a;
     const timeMax = result.axisDurationS;
+    const axisA = result.axisA;
     const yMax =
       result.view === "step"
         ? Math.max(0.001, result.stepFinal * 1.12)
         : Math.max(0.001, result.impulsePeak * 1.12);
 
     function xForPole(value) {
-      return poleLeft + ((value + 3 * a) / (3.5 * a)) * poleWidth;
+      return poleLeft + ((value + 3 * axisA) / (3.5 * axisA)) * poleWidth;
     }
 
     function xForTime(time) {
@@ -187,10 +188,10 @@
     }
 
     function poleAxisDigits() {
-      if (a >= 10) {
+      if (axisA >= 10) {
         return 0;
       }
-      if (a >= 1) {
+      if (axisA >= 1) {
         return 1;
       }
       return 4;
@@ -249,8 +250,8 @@
     ];
 
     [-3, -2, -1, 0].forEach(function (multiple) {
-      const x = xForPole(multiple * a);
-      const label = formatNumber(multiple * a, poleAxisDigits());
+      const x = xForPole(multiple * axisA);
+      const label = formatNumber(multiple * axisA, poleAxisDigits());
       parts.push(
         `<line x1="${x.toFixed(2)}" y1="${poleTop + poleHeight / 2 - 4}" x2="${x.toFixed(2)}" y2="${poleTop + poleHeight / 2 + 4}" stroke="${COLORS.muted}" stroke-width="1"/>`,
         svgText(x, poleTop + poleHeight / 2 + 20, label, {
