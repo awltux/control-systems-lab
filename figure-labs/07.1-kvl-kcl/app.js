@@ -175,32 +175,45 @@
     const cards = [
       {
         title: "KCL at node A",
-        equation: "i1 − i2 − i3 = 0",
-        value: result.kclResidual,
+        equation: "i1 = i2 + i3",
+        left: { value: result.branchCurrentsA.i1, color: COLORS.amber },
+        right: [
+          { value: result.branchCurrentsA.i2, color: "#b97820" },
+          { value: result.branchCurrentsA.i3, color: "#d9a04a" },
+        ],
         unit: "A",
         color: COLORS.amber,
         background: COLORS.amberSoft,
       },
       {
         title: "KVL loop 1",
-        equation: "Vs − vR1 − vR2 = 0",
-        value: result.kvl1Residual,
+        equation: "Vs = vR1 + vR2",
+        left: { value: result.sourceVoltageV, color: COLORS.teal },
+        right: [
+          { value: result.resistorVoltagesV.vR1, color: "#1d8f86" },
+          { value: result.resistorVoltagesV.vR2, color: "#7aa7a1" },
+        ],
         unit: "V",
         color: COLORS.teal,
         background: COLORS.tealSoft,
       },
       {
         title: "KVL loop 2",
-        equation: "Vs − vR1 − vR3 = 0",
-        value: result.kvl2Residual,
+        equation: "Vs = vR1 + vR3",
+        left: { value: result.sourceVoltageV, color: COLORS.teal },
+        right: [
+          { value: result.resistorVoltagesV.vR1, color: "#1d8f86" },
+          { value: result.resistorVoltagesV.vR3, color: "#7aa7a1" },
+        ],
         unit: "V",
         color: COLORS.teal,
         background: COLORS.tealSoft,
       },
       {
         title: "Outer loop",
-        equation: "vR2 − vR3 = 0",
-        value: result.kvlOuterResidual,
+        equation: "vR2 = vR3",
+        left: { value: result.resistorVoltagesV.vR2, color: COLORS.coral },
+        right: [{ value: result.resistorVoltagesV.vR3, color: "#d88b78" }],
         unit: "V",
         color: COLORS.coral,
         background: "#fbebe6",
@@ -208,13 +221,35 @@
     ];
 
     cards.forEach(function (card, index) {
-      const y = 112 + index * 112;
+      const y = 104 + index * 112;
+      const barX = balanceX + 16;
+      const barWidth = 342;
+      const barY = y + 78;
+      const rightTotal = card.right.reduce(function (sum, item) {
+        return sum + item.value;
+      }, 0);
+      const rightText = card.right
+        .map(function (item) {
+          return `${formatNumber(item.value, 3)} ${card.unit}`;
+        })
+        .join(" + ");
+      let segmentX = barX;
+
       parts.push(
-        rectBox(balanceX, y, 390, 92, { fill: card.background, stroke: card.color, strokeWidth: 1.2, rx: 10 }),
-        svgText(balanceX + 16, y + 26, card.title, { fontSize: 15, weight: 700, fill: card.color }),
-        svgText(balanceX + 16, y + 52, card.equation, { fontSize: 14, fill: COLORS.body }),
-        svgText(balanceX + 16, y + 78, `${formatNumber(card.value, 6)} ${card.unit}`, { fontSize: 14, weight: 700, fill: COLORS.body }),
+        rectBox(balanceX, y, 390, 104, { fill: card.background, stroke: card.color, strokeWidth: 1.2, rx: 10 }),
+        svgText(balanceX + 16, y + 22, card.title, { fontSize: 15, weight: 700, fill: card.color }),
+        svgText(balanceX + 16, y + 44, card.equation, { fontSize: 14, fill: COLORS.body }),
+        svgText(balanceX + 16, y + 64, `${formatNumber(card.left.value, 3)} ${card.unit} = ${rightText}`, { fontSize: 13, weight: 700, fill: COLORS.body }),
+        `<rect x="${barX}" y="${barY}" width="${barWidth}" height="6" rx="3" fill="${card.left.color}"/>`,
       );
+
+      card.right.forEach(function (item) {
+        const width = rightTotal === 0 ? 0 : (item.value / rightTotal) * barWidth;
+        parts.push(
+          `<rect x="${segmentX.toFixed(2)}" y="${barY + 12}" width="${width.toFixed(2)}" height="6" rx="3" fill="${item.color}"/>`,
+        );
+        segmentX += width;
+      });
     });
 
     parts.push(

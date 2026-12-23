@@ -73,8 +73,10 @@ special case used here.
 ## Display and accessibility
 
 The pinned SVG has a labelled source, R1, the shared node, R2, R3, current
-directions, and four balance cards. The caption and accessible description repeat
-the parameters, node voltage, currents, and residual checks. Controls are labelled;
+directions, and four balance cards. Each card shows the nonzero left and right
+sides of its balance, a comparison bar pair, and the equation; the residual values
+remain in the readout table. The caption and accessible description repeat the
+parameters, node voltage, currents, and residual checks. Controls are labelled;
 the preset and reset buttons are native; the pin control uses `aria-pressed`. The
 page has a no-script fallback and works from `file://`.
 
